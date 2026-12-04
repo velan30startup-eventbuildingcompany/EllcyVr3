@@ -143,7 +143,6 @@ final class LegacyPage
             $html = preg_replace('#<meta\s+property=["\']og:description["\'][^>]*>#i', '', $html) ?? $html;
             $ogTags = '<meta property="og:title" content="' . $safeTitle . '"/>'
                 . '<meta property="og:description" content="' . $safeDescription . '"/>'
-                . '<meta property="og:type" content="website"/>'
                 . '<meta property="og:url" content="' . Security::e($canonicalUrl) . '"/>'
                 . '<meta property="og:image" content="' . Security::e(rtrim(PUBLIC_URL, '/') . '/uploads/branding/ellcy-og-2026.jpg') . '"/>'
                 . '<meta name="twitter:card" content="summary_large_image"/>'
@@ -159,9 +158,8 @@ final class LegacyPage
             '/services/music-performers/chenda-melam/' => ['Chenda Melam for Weddings in Chennai | ELLCY', 'Explore traditional Chenda Melam for weddings in Chennai, including morning, evening and full-celebration experiences with skilled percussion ensembles.'],
             '/services/music-performers/band-set/' => ['Wedding Brass Band Experiences in Chennai | ELLCY', 'Compare ELLCY wedding brass band experiences in Chennai, from compact six-member bands to flagship twenty-member ceremonial ensembles.'],
             '/services/dj/' => ['Wedding DJ Services in Chennai | ELLCY', 'Explore ELLCY DJ entertainment and lighting experiences for weddings, receptions and celebrations in Chennai.'],
-            '/services/decoration/' => ['Wedding Decoration Services in Chennai | ELLCY', 'Discover wedding stage décor, venue decoration and lighting experiences for celebrations in Chennai.'],
+            '/services/decoration/' => ['Wedding Stage & Venue Décor in Chennai | ELLCY', 'Discover wedding stage décor, venue decoration and lighting experiences for celebrations in Chennai.'],
             '/services/stage-decoration/' => ['Wedding Stage Decoration in Chennai | ELLCY', 'Plan an elegant wedding stage with floral styling, backdrops and venue-ready decoration experiences in Chennai.'],
-            '/services/photography/' => ['Wedding Photography Services in Chennai | ELLCY', 'Explore wedding photography and video experiences for pre-wedding, reception and marriage celebrations in Chennai.'],
             '/services/bridal-groom-styling/' => ['Bridal & Groom Make Over in Chennai | ELLCY', 'Discover bridal and groom make over experiences, trial bookings and celebration-ready styling in Chennai.'],
             '/services/food/' => ['Wedding Catering Services in Chennai | ELLCY', 'Explore wedding catering, meal styles and celebration dining options for events in Chennai.'],
         ];
@@ -191,7 +189,6 @@ final class LegacyPage
                 '/services/dj/' => 'Wedding DJ Entertainment',
                 '/services/decoration/' => 'Wedding Decoration',
                 '/services/stage-decoration/' => 'Wedding Stage Decoration',
-                '/services/photography/' => 'Wedding Photography',
                 '/services/bridal-groom-styling/' => 'Bridal & Groom Make Over',
                 '/services/food/' => 'Wedding Catering',
             ];
@@ -244,11 +241,15 @@ final class LegacyPage
                 $html
             ) ?? $html;
         }
-        $html = str_replace('auth.js?v=20261016.2', 'auth.js?v=20261118.1', $html);
+        $html = str_replace(
+            ['auth.js?v=20261016.2', '/js/services.js?v=20261016.2', '/js/media-gallery.js?v=20261016.2'],
+            ['auth.js?v=20261118.1', '/js/services.js?v=20261204.1', '/js/media-gallery.js?v=20261204.1'],
+            $html
+        );
 
         /* Make the planning journal discoverable from every routed legacy
            page while preserving the existing footer structure. */
-        if (!preg_match('#href=["\'][^"\']*/blog(?:["\'/])#i', $html)) {
+        if (!str_contains($html, '>Wedding Planning Blog</a>')) {
             $blogLink = '<li><a href="' . Security::e(APP_URL . '/blog') . '">Wedding Planning Blog</a></li>';
             $html = preg_replace(
                 '#(<h4>\s*Quick Links\s*</h4>\s*<ul>)#i',
@@ -263,7 +264,7 @@ final class LegacyPage
            icon markup without blocking page interactivity. */
         $html = preg_replace(
             '#<script\s+src=["\']https://cdnjs\.cloudflare\.com/ajax/libs/font-awesome/6\.5\.0/js/all\.min\.js["\']\s*(?:defer)?\s*></script>#i',
-            '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>',
+            '<link rel="stylesheet" href="' . Security::e(PUBLIC_URL . '/vendor/fontawesome/css/all.min.css?v=6.5.0') . '"/>',
             $html
         ) ?? $html;
 
@@ -316,6 +317,22 @@ final class LegacyPage
         if (!preg_match('/booking-date-policy\.js/i', $html)) {
             $datePolicy = '<script src="' . Security::e(PUBLIC_URL . '/js/booking-date-policy.js?v=20260924.1') . '"></script>';
             $html = preg_replace('/<\/body>/i', $datePolicy . '</body>', $html, 1) ?? $html;
+        }
+
+        $shareCss = '<link rel="stylesheet" href="' . Security::e(PUBLIC_URL . '/css/cart-share.css?v=20261204.1') . '"/>';
+        $shareScript = '<script src="' . Security::e(PUBLIC_URL . '/js/cart-share.js?v=20261204.1') . '" data-cart-url="' . Security::e(APP_URL . '/cart') . '" defer></script>';
+        $html = preg_replace('#</head>#i', $shareCss . '</head>', $html, 1) ?? $html;
+        $html = preg_replace('#</body>#i', $shareScript . '</body>', $html, 1) ?? $html;
+        if ($directory === 'services' || in_array($relativeFile, ['service-description.html', 'service_details.html'], true)) {
+            // Responsive detail copies keep the same classes, but only the
+            // primary copy needs a literal H1 in the document.
+            $headingCount = 0;
+            $html = preg_replace_callback('#<h1\b([^>]*\bclass=["\'][^"\']*(?:sd-title|bnc-title)[^"\']*["\'][^>]*)>(.*?)</h1>#is',
+                static function (array $match) use (&$headingCount): string {
+                    return ++$headingCount === 1 ? $match[0] : '<div role="heading" aria-level="1"' . $match[1] . '>' . $match[2] . '</div>';
+                },
+                $html
+            ) ?? $html;
         }
 
         header('Content-Type: text/html; charset=UTF-8');

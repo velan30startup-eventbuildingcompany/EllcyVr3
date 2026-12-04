@@ -54,6 +54,7 @@
 try{var c=JSON.parse(localStorage.getItem('ellcy_cart')||'[]');var n=Array.isArray(c)?c.reduce(function(t,i){return t+Math.max(1,Number(i.quantity)||1)},0):0;document.querySelectorAll('.cart-badge').forEach(function(b){b.textContent=String(n);b.style.display=n?'inline-flex':'none'})}catch(e){}
 </script>
 <?php endif; ?>
+<script src="<?= PUBLIC_URL ?>/js/cart-share.js?v=20261204.1" data-cart-url="<?= Security::e(APP_URL . '/cart') ?>" defer></script>
 <?php if (!empty($extra_js)): ?>
   <?php foreach ((array)$extra_js as $js): ?>
   <script src="<?= PUBLIC_URL ?>/js/<?= Security::e($js) ?>?v=20261015.3" defer></script>

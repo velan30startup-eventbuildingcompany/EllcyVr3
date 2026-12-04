@@ -1,0 +1,60 @@
+ELLCY website audit and change log — 4 December 2026 (IST)
+========================================================
+
+Scope: public catalogue and key browsing journeys, responsive layouts,
+search metadata, defensive hardening, cart sharing and callback handling.
+No changes to the approved navigation structure, catalogue prices, fonts,
+event-date rules or booking workflow were intended.
+
+Changes
+-------
+1. Added an accessible share control next to the existing cart button.
+   Native sharing, clipboard copy and manual copy are supported. Recipients
+   see a read-only selection without changing their own cart.
+2. Restored the missing callback form token script. The form still requires
+   server-side CSRF verification. If the request cannot be stored, it now
+   returns a retry/contact message instead of a blank server error.
+3. Corrected the DJ catalogue script URL; switched matching legacy Font
+   Awesome assets to the existing local build; reused duplicate gallery
+   lookups and skipped requests where the page has a fixed hero image.
+4. Public catalogue pages keep their existing bundled fallback when the
+   database is unavailable. Optional API overlays declare unavailability;
+   authenticated data and write operations do not use this fallback.
+5. Replaced the photography redirect stub with an HTTP 301 and removed it
+   from sitemap discovery. Kept server-rendered category titles after JS
+   startup, distinguished the décor landing and listing titles, and
+   removed synthetic sitemap dates. Responsive detail titles keep their
+   appearance while repeated H1 markup is reduced.
+6. Added explicit no-store/noindex protection for private routes, HTTPS
+   mixed-content upgrading, internal-directory access rules and a check
+   that serverless token signing uses secret material. Removed string-built
+   cart image attributes and the inline image-error handler.
+
+Verification and limits
+-----------------------
+- Before changes: all 37 sitemap entries returned HTTP 200, but the
+  photography URL served an empty client redirect. Some catalogue fetches
+  returned HTTP 500 and two expected scripts returned HTTP 404.
+- Browser smoke test covered an empty cart, manual copy, opening a shared
+  cart in a new browser context, and the callback success UI with a mocked
+  POST (no real enquiry or booking sent).
+- Local verification: 14 journeys at 320, 390, 768 and 1440 pixels (56
+  checks) returned successfully, with no document-level horizontal overflow,
+  broken images or HTTP errors in the sampled requests. Booking was checked
+  through its signed-out login redirect, not through order submission.
+- All 36 remaining sitemap entries returned HTTP 200 with matching
+  canonicals, a description and a page heading. The old photography URL
+  returned HTTP 301 to the photography category. Cart responses returned
+  private/no-store and noindex.
+- Real admin login, booking persistence, enquiry delivery and managed
+  media depend on the production database/service configuration. A read
+  of public pages cannot verify those actions or prove a security grade.
+- CSP still permits legacy inline scripts/styles. Removing those allowances
+  requires a separate migration and testing of all affected templates.
+- A dedicated ELLCY_SESSION_SECRET of at least 32 random characters is
+  recommended; serverless instances must use the same value. Changing
+  signing material can invalidate prior tokens and require a fresh login.
+
+Repeatable checks: tools/responsive-audit.cjs and tools/cart-share-smoke.cjs
+(Node.js + Playwright; optional ELLCY_CHROMIUM path for installed Chromium).
+The application flow is in application-line-diagram.txt.

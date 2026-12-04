@@ -106,15 +106,19 @@ class Security {
     }
 
     private static function isServerless(): bool {
-        return getenv('VERCEL') === '1' || getenv('ELLCY_STATELESS_SESSIONS') === '1';
+        if (getenv('VERCEL') !== '1' && getenv('ELLCY_STATELESS_SESSIONS') !== '1') return false;
+        // Never sign authentication or form tokens from public settings alone.
+        return strlen(trim((string)getenv('ELLCY_SESSION_SECRET'))) >= 32
+            || trim((string)getenv('ELLCY_ADMIN_PASSWORD_HASH')) !== ''
+            || (string)DB_PASS !== '';
     }
 
     private static function signingKey(): string {
         $explicit = trim((string)getenv('ELLCY_SESSION_SECRET'));
-        if ($explicit !== '') return $explicit;
+        if (strlen($explicit) >= 32) return $explicit;
         // Existing production secrets provide a stable, non-public fallback.
         $material = (string)getenv('ELLCY_ADMIN_PASSWORD_HASH')
-            . '|' . (string)getenv('ELLCY_DB_PASS')
+            . '|' . DB_PASS
             . '|' . (string)getenv('ELLCY_APP_ORIGIN');
         return hash('sha256', 'ellcy-serverless-session-v1|' . $material, true);
     }
@@ -266,6 +270,14 @@ class Security {
         header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
         header('Cross-Origin-Opener-Policy: same-origin');
         header('Cross-Origin-Resource-Policy: same-site');
+        $path = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+        if (APP_BASE !== '' && str_starts_with($path, APP_BASE . '/')) {
+            $path = substr($path, strlen(APP_BASE));
+        }
+        if (preg_match('#^/(?:admin|account|cart|booking|login|register|forgot-password|reset-password|api/(?:auth|csrf|uploads))(?:/|$)#', $path)) {
+            header('Cache-Control: private, no-store');
+            header('X-Robots-Tag: noindex, nofollow');
+        }
         header("Content-Security-Policy: default-src 'self'; "
             . "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.clerk.accounts.dev https://*.clerk.com; "
             . "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; "
@@ -274,7 +286,8 @@ class Security {
             . "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com; "
             . "media-src 'self' blob: https://res.cloudinary.com; "
             . "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://*.clerk.accounts.dev https://*.clerk.com; "
-            . "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'");
+            . "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+            . (HTTPS_ACTIVE ? '; upgrade-insecure-requests' : ''));
         if (HTTPS_ACTIVE) {
             header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
         }

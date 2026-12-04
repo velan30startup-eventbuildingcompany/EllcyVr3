@@ -411,6 +411,7 @@ $canonicalUrl = $base . '/services/' . trim($serviceRoute, '/') . '/';
   <link rel="stylesheet" href="<?= $e(PUBLIC_URL) ?>/css/media-gallery.css?v=20260831.1"/>
   <link rel="stylesheet" href="<?= $e(PUBLIC_URL) ?>/css/detail-single-media.css?v=20260831.1"/>
   <link rel="stylesheet" href="<?= $e(PUBLIC_URL) ?>/css/cart.css?v=20261014.2"/>
+  <link rel="stylesheet" href="<?= $e(PUBLIC_URL) ?>/css/cart-share.css?v=20261204.1"/>
   <link rel="icon" type="image/svg+xml" href="<?= $e(PUBLIC_URL) ?>/uploads/branding/favicon.svg?v=20261016.2"/>
   <link rel="alternate icon" type="image/png" sizes="32x32" href="<?= $e(PUBLIC_URL) ?>/uploads/branding/favicon-32.png"/>
   <link rel="apple-touch-icon" sizes="180x180" href="<?= $e(PUBLIC_URL) ?>/uploads/branding/apple-touch-icon.png"/>
@@ -455,7 +456,7 @@ $canonicalUrl = $base . '/services/' . trim($serviceRoute, '/') . '/';
 
 <main class="sd-main" role="main">
   <div class="sd-mob">
-    <div class="sd-title-row"><h1 class="sd-title"></h1><span class="sd-rating-chip sd-rating-val"></span></div>
+    <div class="sd-title-row"><div class="sd-title" role="heading" aria-level="1"><?= $e((string)$cfg['serviceName']) ?></div><span class="sd-rating-chip sd-rating-val"></span></div>
     <p class="sd-avail"></p><p class="sd-subtags"></p>
     <div class="sd-group-section"><div class="sd-group-label">Select Occasion</div><div class="sd-group-pills" id="sdGroupPillsM"></div></div>
     <div class="sd-pkg-section"><div class="sd-pkg-label">Select Package</div><div class="sd-pkg-pills" id="sdPkgPillsM"></div></div>
@@ -501,6 +502,7 @@ $canonicalUrl = $base . '/services/' . trim($serviceRoute, '/') . '/';
 <script src="<?= $e(PUBLIC_URL) ?>/js/data.js?v=20261010.1"></script>
 <script src="<?= $e(PUBLIC_URL) ?>/js/auth.js?v=20261118.1"></script>
 <script src="<?= $e(PUBLIC_URL) ?>/js/cart.js"></script>
+<script src="<?= $e(PUBLIC_URL) ?>/js/cart-share.js?v=20261204.1" data-cart-url="<?= $e($base . '/cart') ?>" defer></script>
 <?php if ($showReferenceUpload): ?><script>window.ELLCY_JEWELLERY_SERVICE = <?= json_encode((string)$cfg['serviceKey']) ?>;</script><script src="<?= $e(PUBLIC_URL) ?>/js/jewellery-reference.js?v=20260811.2"></script><?php endif; ?>
 <script src="<?= $e(PUBLIC_URL) ?>/js/media-gallery.js?v=20260831.1"></script>
 <script src="<?= $e(PUBLIC_URL) ?>/js/service-desc.js?v=20260924.1"></script>

@@ -40,7 +40,6 @@
       return;
     }
     const label = LABEL_MAP[type] || type.replace(/-/g,' ').replace(/\b\w/g, c => c.toUpperCase());
-    document.title = 'ELLCY | ' + label;
 
     const bc              = document.getElementById('breadcrumb-label');
     const ph              = document.getElementById('page-heading');
@@ -111,7 +110,6 @@
     if (type === 'musical-band') {
       if (filterContainer) filterContainer.style.display = 'none';
       if (ph) ph.textContent = 'Music Performers';
-      document.title = 'ELLCY | Music Performers';
       renderMusicalBandParent(grid);
       setYear(); return;
     }
@@ -188,7 +186,6 @@
       if (filterContainer) filterContainer.style.display = 'none';
       if (ph) ph.textContent = 'Make Over';
       if (bc) bc.textContent = 'Make Over';
-      document.title = 'ELLCY | Make Over';
       renderMakeOverParent(grid);
       setYear(); return;
     }

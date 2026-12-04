@@ -200,8 +200,6 @@ class RequestCallController {
         // Handle AJAX POST
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Content-Type: application/json');
-            // CSRF is optional here — static HTML page cannot generate PHP sessions
-            // Rate limiting still applies
             if (!Security::verifyCsrf()) {
                 http_response_code(403);
                 echo json_encode(['success'=>false,'message'=>'Your session expired. Reload the page and try again.']); exit;
@@ -220,11 +218,18 @@ class RequestCallController {
             if (empty($service)) {
                 echo json_encode(['success'=>false,'message'=>'Please select a service.']); exit;
             }
-            $requestId = RequestCall::create([
-                'phone'     => '+91'.preg_replace('/[^0-9]/','',$phone),
-                'service'   => $service, 'best_time' => $bestTime,
-                'note'      => $note,    'ip'        => Security::getIp(),
-            ]);
+            try {
+                $requestId = RequestCall::create([
+                    'phone'     => '+91'.preg_replace('/[^0-9]/','',$phone),
+                    'service'   => $service, 'best_time' => $bestTime,
+                    'note'      => $note,    'ip'        => Security::getIp(),
+                ]);
+            } catch (RuntimeException $e) {
+                error_log('ELLCY callback request could not be saved.');
+                http_response_code(503);
+                echo json_encode(['success'=>false,'message'=>'Callback requests are temporarily unavailable. Please call +91 93610 11717.']);
+                return;
+            }
             $referenceToken = strtolower((string)($_POST['reference_token'] ?? ''));
             if ($referenceToken !== '') Upload::attachToRequest($referenceToken, $requestId);
             echo json_encode(['success'=>true,'message'=>'Request received!']); exit;

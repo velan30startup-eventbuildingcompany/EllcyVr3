@@ -65,7 +65,7 @@ RewriteRule ^vendor-signup/?$ index.php [L,QSA]
     # Relative substitutions make this work both at / and /ellcy/.
 
     # Block PHP app internals and the archived static frontend.
-    RewriteRule ^(app|config|storage|sql|index_old)(/|$) - [F,L]
+    RewriteRule ^(app|config|storage|sql|includes|docs|tools|audit-output|index_old)(/|$) - [F,L,NC]
 
     # Every customer-facing document is handled by the root PHP front
     # controller, even when a matching legacy HTML file or physical service

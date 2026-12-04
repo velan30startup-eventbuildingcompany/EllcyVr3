@@ -6,6 +6,7 @@
    ============================================================ */
 (function () {
   'use strict';
+  var pendingMedia = new Map();
 
   function initGallery(el) {
     var category = el.getAttribute('data-eg-category');
@@ -26,7 +27,7 @@
     function render(items) {
       var media = pickOne(items);
       if (!media && fallback) {
-        media = { media_type: 'image', path: fallback, alt: 'Service photo', _fallback: true };
+        media = { media_type: 'image', path: fallback, alt: el.getAttribute('data-eg-alt') || 'Service photo', _fallback: true };
       }
       if (!media) {
         el.innerHTML = '<div class="eg-empty"><i class="fa-solid fa-image"></i><span>Photo coming soon</span></div>';
@@ -69,7 +70,7 @@
       el.appendChild(wrap);
     }
 
-    if (!category && !serviceSlug) {
+    if ((!category && !serviceSlug) || (preferFallback && fallback)) {
       render(null);
       return;
     }
@@ -77,15 +78,12 @@
     var endpoint = serviceSlug
       ? apiBase + 'api/services/' + encodeURIComponent(serviceSlug)
       : apiBase + 'api/services?category=' + encodeURIComponent(category);
-    fetch(endpoint, {
-      headers: { Accept: 'application/json' }
-    })
-      .then(function (response) { return response.ok ? response.json() : { services: [] }; })
+    if (!pendingMedia.has(endpoint)) {
+      pendingMedia.set(endpoint, fetch(endpoint, { headers: { Accept: 'application/json' } })
+        .then(function (response) { return response.ok ? response.json() : { services: [] }; }));
+    }
+    pendingMedia.get(endpoint)
       .then(function (data) {
-        if (preferFallback && fallback) {
-          render([{ media_type: 'image', path: fallback, alt: el.getAttribute('data-eg-alt') || 'Service photo', _fallback: true }]);
-          return;
-        }
         var items = [];
         var services = data && data.service ? [data.service] : ((data && data.services) || []);
         services.forEach(function (service) {

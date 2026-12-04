@@ -1,0 +1,43 @@
+ELLCY application — request and data flow
+========================================
+
+Customers / search engines                 Administrators
+          |                                      |
+          +--------------- HTTPS ----------------+
+                             |
+                Vercel edge / XAMPP Apache
+                  |                     |
+                  | static assets       | page and API requests
+                  v                     v
+        CSS, JS, fonts, images     PHP front controller
+                                    (headers + router)
+                                      /      |       \
+                                     /       |        \
+                          Public pages   Customer    Admin routes
+                          and SEO         routes     (sign-in required)
+                              |              |              |
+                 Home, categories,     Login, cart,   Edit catalogue
+                 services, blog,       booking and    and service media
+                 sitemap and robots    call requests         |
+                        |                    |               |
+                 Public catalogue API        +-------+-------+
+                   |           |                     |
+               MySQL      Bundled catalogue     MySQL (records),
+            when ready    and media fallback    configured media storage
+                                                     |
+                                                Booking notifier
+                                                (when configured)
+
+Cart sharing
+------------
+Sender's browser cart -> Share button -> Native share or Copy
+                                               |
+                                  Link with a selection snapshot
+                                               |
+                                               v
+                                 Recipient's read-only summary
+                                 (does not change their cart)
+
+The snapshot contains service names, package names, time slots and
+quantities. Account details, checkout data, prices and tokens are not
+included. The fragment is read by the recipient's browser, not the server.

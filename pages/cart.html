@@ -144,7 +144,7 @@ function renderCart() {
   list.innerHTML = '';
   var total = 0;
   items.forEach(function(item) {
-    total += item.price || 0;
+    total += Number(item.price) || 0;
     var div = document.createElement('div');
     div.className = 'cart-item';
 
@@ -157,7 +157,7 @@ function renderCart() {
     img = m ? ('../' + m[0]) : (img || '../uploads/services/stage.webp');
 
     div.innerHTML =
-      '<img class="cart-item-img" src="' + img + '" alt="' + esc(item.title) + '" loading="lazy" onerror="this.src=\'../uploads/services/stage.webp\'"/>' +
+      '<img class="cart-item-img" loading="lazy"/>' +
       '<div class="cart-item-body">' +
         '<div class="cart-item-title">' + esc(item.title) + '</div>' +
         '<div class="cart-item-meta">' +
@@ -165,10 +165,15 @@ function renderCart() {
           (item.slot    ? '<span class="cart-item-tag">' + esc(item.slot) + '</span>' : '') +
         '</div>' +
         '<div class="cart-item-price">' + (item.price > 0 ? fmt(item.price) : 'On Request') + '</div>' +
-        '<button class="cart-item-remove" data-uid="' + esc(item.uid) + '">' +
+        '<button type="button" class="cart-item-remove">' +
           '<i class="fa fa-trash-alt"></i> Remove' +
         '</button>' +
       '</div>';
+
+    var image = div.querySelector('img');
+    image.alt = item.title || 'Event service';
+    image.addEventListener('error', function() { image.src = '../uploads/services/stage.webp'; }, { once: true });
+    image.src = img;
 
     div.querySelector('.cart-item-remove').addEventListener('click', function() {
       EllcyCart.remove(item.uid);

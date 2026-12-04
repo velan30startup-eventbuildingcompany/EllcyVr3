@@ -1,6 +1,6 @@
 <?php
 $page_title = 'Vendor Sign Up | ELLCY';
-$meta_description = 'Join ELLCY as a verified event-services vendor in Chennai.';
+$meta_description = 'Apply to join the ELLCY vendor network in Chennai. Tell us about your wedding and event services so our team can review your application.';
 $robots = 'index, follow';
 $settings = [];
 $extra_css = ['header2.css'];

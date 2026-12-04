@@ -27,7 +27,10 @@
      Each item: { id, title, price, image, slug, package, slot }
   ─────────────────────────────────────────────────────────── */
   function loadCart() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    try {
+      var items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(items) ? items.filter(function(item) { return item && typeof item === 'object'; }) : [];
+    }
     catch(e) { return []; }
   }
   function saveCart(items) {

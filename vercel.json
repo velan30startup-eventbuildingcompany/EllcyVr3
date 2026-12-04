@@ -8,7 +8,7 @@
   },
   "routes": [
     {
-      "src": "/(?:app|config|includes|sql|storage)(?:/.*)?",
+      "src": "/(?:app|config|includes|sql|storage|docs|tools|audit-output)(?:/.*)?",
       "status": 404
     },
     {

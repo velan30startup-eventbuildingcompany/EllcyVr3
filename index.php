@@ -78,7 +78,6 @@ $router->get('/robots.txt', static function (): void {
     echo "Disallow: /booking\n";
     echo "Disallow: /api/\n\n";
     echo 'Sitemap: ' . rtrim(APP_URL, '/') . "/sitemap.xml\n";
-    echo 'Host: ' . rtrim(APP_URL, '/') . "\n";
 });
 
 $router->get('/sitemap.xml', static function (): void {
@@ -93,7 +92,6 @@ $router->get('/sitemap.xml', static function (): void {
         ['/services/dj/', '0.8'],
         ['/services/decoration/', '0.8'],
         ['/services/stage-decoration/', '0.8'],
-        ['/services/photography/', '0.8'],
         ['/services/bridal-groom-styling/', '0.8'],
         ['/services/food/', '0.8'],
         ['/services/catering-boys/', '0.7'],
@@ -124,12 +122,11 @@ $router->get('/sitemap.xml', static function (): void {
         ['/blog/complete-wedding-event-planning-chennai', '0.8'],
         ['/vendor-signup', '0.5'],
     ];
-    $lastmod = gmdate('Y-m-d');
     echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
     echo "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
     foreach ($routes as [$path, $priority]) {
         $loc = htmlspecialchars($base . $path, ENT_XML1 | ENT_QUOTES, 'UTF-8');
-        echo "  <url><loc>{$loc}</loc><lastmod>{$lastmod}</lastmod><changefreq>monthly</changefreq><priority>{$priority}</priority></url>\n";
+        echo "  <url><loc>{$loc}</loc></url>\n";
     }
     echo "</urlset>\n";
 });
@@ -244,6 +241,10 @@ $router->get('/blog/complete-wedding-event-planning-chennai', fn() => (new BlogC
 
 // Clean service-detail routes are resolved by PHP. Legacy /index.html URLs
 // redirect to the equivalent canonical directory URL.
+$router->get('/services/photography', static function (): void {
+    $query = http_build_query($_GET);
+    Router::redirect('/services/category/photography/' . ($query !== '' ? '?' . $query : ''), 301);
+});
 $router->get('/services/*', function (string $path) use ($serveLegacyHtml, $redirectWithQuery): void {
     $path = rawurldecode(trim(str_replace('\\', '/', $path), '/'));
     if ($path === 'index.php') {
@@ -325,9 +326,20 @@ $router->any('/account',         fn() => (new AuthController())->accountPage());
 $router->get('/api/catering-staff', fn() => (new ServiceController())->apiCateringStaff());
 
 // ── PUBLIC DATA API: powers the DB-driven frontend (js/data.js) ──────
-$router->get('/api/categories',      fn() => (new ServiceController())->apiCategories());
-$router->get('/api/services',        fn() => (new ServiceController())->apiServices());
-$router->get('/api/services/:slug',  fn(string $slug) => (new ServiceController())->apiServiceDetail($slug));
+$optionalCatalogue = static function (callable $action, array $fallback): void {
+    try {
+        $action();
+    } catch (RuntimeException $e) {
+        // Optional database overlays must not prevent the bundled UI from loading.
+        error_log('ELLCY public catalogue data unavailable.');
+        header('Content-Type: application/json; charset=UTF-8');
+        header('Cache-Control: no-store');
+        echo json_encode($fallback + ['source' => 'unavailable']);
+    }
+};
+$router->get('/api/categories', fn() => $optionalCatalogue(fn() => (new ServiceController())->apiCategories(), ['categories' => []]));
+$router->get('/api/services', fn() => $optionalCatalogue(fn() => (new ServiceController())->apiServices(), ['services' => []]));
+$router->get('/api/services/:slug', fn(string $slug) => $optionalCatalogue(fn() => (new ServiceController())->apiServiceDetail($slug), ['service' => null]));
 
 // ── Decoration enquiry forms (Stage Decoration / Light Decoration) ───
 $router->post('/enquiry/stage-decoration', fn() => (new EnquiryController())->stageDecoration());
