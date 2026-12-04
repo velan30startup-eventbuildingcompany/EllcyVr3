@@ -242,8 +242,8 @@ final class LegacyPage
             ) ?? $html;
         }
         $html = str_replace(
-            ['auth.js?v=20261016.2', '/js/services.js?v=20261016.2', '/js/media-gallery.js?v=20261016.2'],
-            ['auth.js?v=20261118.1', '/js/services.js?v=20261204.1', '/js/media-gallery.js?v=20261204.1'],
+            ['auth.js?v=20261016.2', '/js/services.js?v=20261016.2', '/css/services.css?v=20261016.2', '/js/media-gallery.js?v=20261016.2'],
+            ['auth.js?v=20261118.1', '/js/services.js?v=20261204.2', '/css/services.css?v=20261204.2', '/js/media-gallery.js?v=20261204.1'],
             $html
         );
 

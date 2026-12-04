@@ -646,6 +646,7 @@
   function renderAllServicesGrid(grid) {
     if (!grid) return;
     grid.innerHTML = '';
+    grid.classList.add('all-services-grid');
     // Use CATEGORY_MAPPINGS.wedding as the canonical full list
     var cats = (typeof CATEGORY_MAPPINGS !== 'undefined' && CATEGORY_MAPPINGS.wedding)
       ? CATEGORY_MAPPINGS.wedding

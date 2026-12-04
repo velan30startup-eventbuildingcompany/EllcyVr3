@@ -34,10 +34,11 @@ const base = process.argv[2] || 'http://127.0.0.1:8775';
 
     for (const width of [320, 768, 1440]) {
       await receiver.setViewportSize({ width, height: 900 });
-      await receiver.goto(base);
-      const categoryTitle = receiver.locator('#servicesContainer .service-card h3').first();
+      await receiver.goto(base + '/services');
+      const categoryTitle = receiver.locator('.all-services-grid .card-title', { hasText: 'Decoration' }).first();
       await categoryTitle.waitFor();
       assert.equal(await categoryTitle.evaluate(el => getComputedStyle(el).textAlign), 'center');
+      assert.equal(await categoryTitle.evaluate(el => getComputedStyle(el.parentElement).justifyContent), 'center');
       for (const path of ['/blog', '/blog/complete-wedding-event-planning-chennai']) {
         await receiver.goto(base + path);
         const link = receiver.getByRole('banner').getByRole('link', { name: 'Explore Services' });

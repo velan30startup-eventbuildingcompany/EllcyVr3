@@ -4,7 +4,7 @@ ELLCY UI follow-up — 4 December 2026 (IST)
 - Moved Share cart to a dedicated button beside My Cart. Other pages no
   longer load the sharing script or styles. The existing Cart buttons
   still open the cart, and earlier shared links remain compatible.
-- Centered the service titles in the home page category cards. Kept the
+- Centered the titles in the All Services category cards. Kept the
   card images, grid, routes, and content unchanged.
 - Replaced the blog landing hero photograph with centered text. Kept the
   article thumbnail, blog content, metadata, and links.

@@ -32,6 +32,7 @@ body{font-family:'Urbanist',sans-serif;background:var(--bg);color:#222;line-heig
 .card-body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px;min-height:120px;}
 .card-title{font-size:16px;font-weight:700;color:#111;margin:0;line-height:1.25;display:-webkit-box;display:box;line-clamp:2;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;}
 .card-desc{font-size:14px;color:#666;line-height:1.5;margin:0;display:-webkit-box;display:box;line-clamp:2;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;}
+.all-services-grid .card-body{justify-content:center;text-align:center}
 
 .service-card.hidden{display:none!important;}
 .no-services{grid-column:1/-1;text-align:center;color:var(--muted);padding:16px 0;}
