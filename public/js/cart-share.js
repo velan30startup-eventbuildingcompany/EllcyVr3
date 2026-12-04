@@ -104,16 +104,10 @@
   }
 
   function init() {
-    document.querySelectorAll('header a.cart-header-btn, header a[aria-label="View cart"], header a.sd-cart-mob, header a.sd-cart-dsk').forEach(function (cart) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'ellcy-cart-share';
-      button.setAttribute('aria-label', 'Share cart');
-      button.title = 'Share cart';
-      button.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 11 8-5M8 13l8 5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/></svg>';
-      button.addEventListener('click', share);
-      cart.after(button);
-    });
+    var button = document.getElementById('shareCart');
+    if (!button) return;
+    button.addEventListener('click', share);
+    button.hidden = false;
     showSharedSelection();
     window.addEventListener('hashchange', showSharedSelection);
   }

@@ -319,10 +319,12 @@ final class LegacyPage
             $html = preg_replace('/<\/body>/i', $datePolicy . '</body>', $html, 1) ?? $html;
         }
 
-        $shareCss = '<link rel="stylesheet" href="' . Security::e(PUBLIC_URL . '/css/cart-share.css?v=20261204.1') . '"/>';
-        $shareScript = '<script src="' . Security::e(PUBLIC_URL . '/js/cart-share.js?v=20261204.1') . '" data-cart-url="' . Security::e(APP_URL . '/cart') . '" defer></script>';
-        $html = preg_replace('#</head>#i', $shareCss . '</head>', $html, 1) ?? $html;
-        $html = preg_replace('#</body>#i', $shareScript . '</body>', $html, 1) ?? $html;
+        if ($directory === 'pages' && $relativeFile === 'cart.html') {
+            $shareCss = '<link rel="stylesheet" href="' . Security::e(PUBLIC_URL . '/css/cart-share.css?v=20261204.2') . '"/>';
+            $shareScript = '<script src="' . Security::e(PUBLIC_URL . '/js/cart-share.js?v=20261204.2') . '" data-cart-url="' . Security::e(APP_URL . '/cart') . '" defer></script>';
+            $html = preg_replace('#</head>#i', $shareCss . '</head>', $html, 1) ?? $html;
+            $html = preg_replace('#</body>#i', $shareScript . '</body>', $html, 1) ?? $html;
+        }
         if ($directory === 'services' || in_array($relativeFile, ['service-description.html', 'service_details.html'], true)) {
             // Responsive detail copies keep the same classes, but only the
             // primary copy needs a literal H1 in the document.

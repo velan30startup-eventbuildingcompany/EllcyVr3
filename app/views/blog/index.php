@@ -1,22 +1,16 @@
 <?php
 $body_class = 'blog-page';
 require VIEWS_PATH . '/layouts/header.php';
+$blog_header_label = 'ELLCY Blog';
+require __DIR__ . '/header.php';
 ?>
-<header class="header new-header" role="banner">
-  <span class="hdr-mobile-title">ELLCY Blog</span>
-  <a class="logo" href="<?= APP_URL ?>/" aria-label="ELLCY Home">ELLCY</a>
-  <a href="<?= APP_URL ?>/services" class="cart-header-btn hdr-cart-right">Explore Services</a>
-</header>
 
 <main>
   <section class="blog-hero">
     <div class="blog-shell blog-hero__inner">
-      <div>
-        <p class="blog-kicker">ELLCY Planning Journal</p>
-        <h1>Wedding and Event Planning Ideas for Chennai</h1>
-        <p>Practical guidance for Tamil weddings, receptions, engagements and meaningful occasions—from choosing vendors to creating a smoother online booking experience.</p>
-      </div>
-      <img src="<?= PUBLIC_URL ?>/uploads/branding/ellcy-celebrate-wedding.webp?v=20261016.2" width="1200" height="630" alt="Tamil wedding celebration planned with ELLCY" fetchpriority="high"/>
+      <p class="blog-kicker">ELLCY Planning Journal</p>
+      <h1>Wedding and Event Planning Ideas for Chennai</h1>
+      <p class="blog-hero__description">Practical guidance for Tamil weddings, receptions, engagements and meaningful occasions—from choosing vendors to creating a smoother online booking experience.</p>
     </div>
   </section>
 

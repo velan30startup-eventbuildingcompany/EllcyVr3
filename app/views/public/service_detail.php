@@ -411,7 +411,6 @@ $canonicalUrl = $base . '/services/' . trim($serviceRoute, '/') . '/';
   <link rel="stylesheet" href="<?= $e(PUBLIC_URL) ?>/css/media-gallery.css?v=20260831.1"/>
   <link rel="stylesheet" href="<?= $e(PUBLIC_URL) ?>/css/detail-single-media.css?v=20260831.1"/>
   <link rel="stylesheet" href="<?= $e(PUBLIC_URL) ?>/css/cart.css?v=20261014.2"/>
-  <link rel="stylesheet" href="<?= $e(PUBLIC_URL) ?>/css/cart-share.css?v=20261204.1"/>
   <link rel="icon" type="image/svg+xml" href="<?= $e(PUBLIC_URL) ?>/uploads/branding/favicon.svg?v=20261016.2"/>
   <link rel="alternate icon" type="image/png" sizes="32x32" href="<?= $e(PUBLIC_URL) ?>/uploads/branding/favicon-32.png"/>
   <link rel="apple-touch-icon" sizes="180x180" href="<?= $e(PUBLIC_URL) ?>/uploads/branding/apple-touch-icon.png"/>
@@ -502,7 +501,6 @@ $canonicalUrl = $base . '/services/' . trim($serviceRoute, '/') . '/';
 <script src="<?= $e(PUBLIC_URL) ?>/js/data.js?v=20261010.1"></script>
 <script src="<?= $e(PUBLIC_URL) ?>/js/auth.js?v=20261118.1"></script>
 <script src="<?= $e(PUBLIC_URL) ?>/js/cart.js"></script>
-<script src="<?= $e(PUBLIC_URL) ?>/js/cart-share.js?v=20261204.1" data-cart-url="<?= $e($base . '/cart') ?>" defer></script>
 <?php if ($showReferenceUpload): ?><script>window.ELLCY_JEWELLERY_SERVICE = <?= json_encode((string)$cfg['serviceKey']) ?>;</script><script src="<?= $e(PUBLIC_URL) ?>/js/jewellery-reference.js?v=20260811.2"></script><?php endif; ?>
 <script src="<?= $e(PUBLIC_URL) ?>/js/media-gallery.js?v=20260831.1"></script>
 <script src="<?= $e(PUBLIC_URL) ?>/js/service-desc.js?v=20260924.1"></script>

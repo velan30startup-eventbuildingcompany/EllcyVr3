@@ -40,9 +40,8 @@
   <?php if (!empty($preload_image)): ?>
   <link rel="preload" as="image" href="<?= Security::e($preload_image) ?>" type="image/webp" fetchpriority="high"/>
   <?php endif; ?>
-  <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/style.css?v=20261016.2"/>
+  <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/style.css?v=20261204.2"/>
   <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/cart.css?v=20261014.2"/>
-  <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/cart-share.css?v=20261204.1"/>
   <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/brand.css?v=20261016.2"/>
   <?php if (!empty($extra_css)): ?>
     <?php foreach ((array)$extra_css as $css): ?>

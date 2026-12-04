@@ -16,11 +16,7 @@ $articleJsonLd = [
 ];
 ?>
 <script type="application/ld+json"><?= json_encode($articleJsonLd, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG) ?></script>
-<header class="header new-header" role="banner">
-  <span class="hdr-mobile-title">Planning Guide</span>
-  <a class="logo" href="<?= APP_URL ?>/" aria-label="ELLCY Home">ELLCY</a>
-  <a href="<?= APP_URL ?>/services" class="cart-header-btn hdr-cart-right">Explore Services</a>
-</header>
+<?php $blog_header_label = 'Planning Guide'; require __DIR__ . '/header.php'; ?>
 
 <main>
   <header class="article-hero">

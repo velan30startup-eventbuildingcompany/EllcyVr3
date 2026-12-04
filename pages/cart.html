@@ -32,7 +32,12 @@
 
   <!-- LEFT: Items -->
   <div class="cart-items-col">
-    <h2 id="cartHeading">My Cart</h2>
+    <div class="ellcy-cart-heading">
+      <h2 id="cartHeading">My Cart</h2>
+      <button type="button" id="shareCart" class="ellcy-cart-share" aria-label="Share cart" title="Share cart" hidden>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 11 8-5M8 13l8 5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/></svg>
+      </button>
+    </div>
     <div id="cartItemsList"></div>
   </div>
 
