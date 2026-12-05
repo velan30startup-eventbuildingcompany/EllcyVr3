@@ -69,12 +69,10 @@ document.addEventListener('DOMContentLoaded', () => {
     notesEl.value = parts.join(' | ');
   }
 
-  /* ── Min date: day after tomorrow ──────────────────────────── */
-  const minDate = new Date();
-  minDate.setDate(minDate.getDate() + 2);
-  const minStr  = minDate.toISOString().split('T')[0];
+  /* Date validation is shared with the rendered booking and enquiry forms. */
+  const minimumDate = () => window.EllcyBookingDate?.minimumDate();
   const dateInput = document.getElementById('event_date');
-  if (dateInput) dateInput.setAttribute('min', minStr);
+  if (dateInput && minimumDate()) dateInput.min = minimumDate();
 
   /* ── Toast helper ───────────────────────────────────────────── */
   const toast = document.getElementById('toast');
@@ -96,8 +94,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return { ok: false, msg: 'Please complete all required fields.' };
     if (phone.replace(/\D/g, '').length < 9)
       return { ok: false, msg: 'Please enter a valid phone number.' };
-    if (new Date(date) < minDate)
-      return { ok: false, msg: 'Please select a date at least 2 days from today.' };
+    const earliest = minimumDate();
+    if (!earliest)
+      return { ok: false, msg: 'Please refresh to load the booking calendar.' };
+    if (date < earliest)
+      return { ok: false, msg: 'Choose an event date from ' + earliest + ' onwards.' };
     return { ok: true };
   }
 

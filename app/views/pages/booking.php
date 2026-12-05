@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email     = Security::sanitizeEmail($_POST['email'] ?? '') ?: '';
     $phone     = Security::sanitizePhone($_POST['phone'] ?? '');
     $eventType = Security::sanitizeString($_POST['event_type'] ?? '', 100);
-    $eventDate = Security::sanitizeString($_POST['event_date'] ?? '', 10);
+    $eventDate = is_string($_POST['event_date'] ?? null) ? trim($_POST['event_date']) : '';
     $eventVenue= Security::sanitizeString($_POST['venue'] ?? '', 300);
     $eventTime = Security::sanitizeString($_POST['event_time'] ?? '', 50);
     $guests    = Security::sanitizeInt($_POST['guest_count'] ?? 0, 0, 100000);

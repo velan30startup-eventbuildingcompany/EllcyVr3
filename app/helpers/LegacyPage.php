@@ -309,10 +309,11 @@ final class LegacyPage
             $html = preg_replace('/<head(\s[^>]*)?>/i', '$0' . $baseTag, $html, 1) ?? $html;
         }
 
-        /* Apply the two-day lead-time rule to every legacy booking or
+        /* Apply the shared lead-time rule to every legacy booking or
            service enquiry date field, including decoration pages. */
         if (!preg_match('/booking-date-policy\.js/i', $html)) {
-            $datePolicy = '<script src="' . Security::e(PUBLIC_URL . '/js/booking-date-policy.js?v=20260924.1') . '"></script>';
+            $datePolicy = '<script src="' . Security::e(PUBLIC_URL . '/js/booking-date-policy.js?v=20261205.1')
+                . '" data-lead-days="' . Security::BOOKING_LEAD_DAYS . '"></script>';
             $html = preg_replace('/<\/body>/i', $datePolicy . '</body>', $html, 1) ?? $html;
         }
 

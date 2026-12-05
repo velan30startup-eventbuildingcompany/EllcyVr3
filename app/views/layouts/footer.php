@@ -48,7 +48,7 @@
 <?php if (empty($minimal_home_scripts)): ?>
 <script src="<?= PUBLIC_URL ?>/js/auth.js?v=20261118.1" defer></script>
 <script src="<?= PUBLIC_URL ?>/js/cart.js" defer></script>
-<script src="<?= PUBLIC_URL ?>/js/booking-date-policy.js?v=20260924.1" defer></script>
+<script src="<?= PUBLIC_URL ?>/js/booking-date-policy.js?v=20261205.1" data-lead-days="<?= Security::BOOKING_LEAD_DAYS ?>" defer></script>
 <?php else: ?>
 <script>
 try{var c=JSON.parse(localStorage.getItem('ellcy_cart')||'[]');var n=Array.isArray(c)?c.reduce(function(t,i){return t+Math.max(1,Number(i.quantity)||1)},0):0;document.querySelectorAll('.cart-badge').forEach(function(b){b.textContent=String(n);b.style.display=n?'inline-flex':'none'})}catch(e){}

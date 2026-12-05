@@ -4,6 +4,7 @@
  * Handles CSRF, XSS escaping, input sanitization, rate limiting.
  */
 class Security {
+    public const BOOKING_LEAD_DAYS = 7;
 
     // ── Output escaping ─────────────────────────────────────────────
     public static function e(mixed $val): string {
@@ -197,14 +198,14 @@ class Security {
     // ── Booking date policy ─────────────────────────────────────────
     // ELLCY operates in Chennai. Keeping the policy here ensures every
     // booking and enquiry endpoint enforces the same local-calendar rule.
-    public static function minimumBookingDate(int $leadDays = 2): string {
+    public static function minimumBookingDate(int $leadDays = self::BOOKING_LEAD_DAYS): string {
         $zone = new DateTimeZone('Asia/Kolkata');
         return (new DateTimeImmutable('today', $zone))
             ->modify('+' . max(0, $leadDays) . ' days')
             ->format('Y-m-d');
     }
 
-    public static function isBookableEventDate(string $value, int $leadDays = 2): bool {
+    public static function isBookableEventDate(string $value, int $leadDays = self::BOOKING_LEAD_DAYS): bool {
         $value = trim($value);
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) return false;
         $zone = new DateTimeZone('Asia/Kolkata');

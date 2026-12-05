@@ -2,8 +2,8 @@
 $page_title       = 'Wedding & Event Services in Chennai | ELLCY';
 $meta_description = 'Discover wedding and event services in Chennai with ELLCY. Explore DJs, Chenda Melam, brass bands, stage décor, photography, catering and more.';
 $meta_title       = 'Wedding & Event Services in Chennai | ELLCY';
-$extra_css        = [];
 $preload_image    = PUBLIC_URL . '/uploads/home/service-dj.webp';
+$extra_css        = ['home-intro.css?v=20261205.1'];
 $minimal_home_scripts = true;
 require VIEWS_PATH . '/layouts/header.php';
 ?>
@@ -95,7 +95,18 @@ require VIEWS_PATH . '/layouts/header.php';
 <section class="ellcy-seo-hero ellcy-seo-hero--bottom" aria-labelledby="ellcy-home-title">
   <div class="ellcy-seo-hero__inner">
     <div class="ellcy-seo-visual">
-      <img src="<?= PUBLIC_URL ?>/uploads/branding/ellcy-celebrate-wedding.webp?v=20261016.2" width="1200" height="630" loading="lazy" decoding="async" alt="Tamil wedding celebration with Chenda Melam performers and ELLCY branding"/>
+      <?php if ($introVideo !== ''): ?>
+        <video class="ellcy-intro-video" controls playsinline preload="none" aria-label="ELLCY introduction video">
+          <source src="<?= Security::e($introVideo) ?>" type="video/mp4"/>
+          Your browser does not support this video player.
+        </video>
+      <?php else: ?>
+        <div class="ellcy-intro-placeholder">
+          <i class="fa-solid fa-film" aria-hidden="true"></i>
+          <h2>Introducing ELLCY</h2>
+          <p>Our intro video is coming soon.</p>
+        </div>
+      <?php endif; ?>
     </div>
     <div class="ellcy-seo-copy">
       <p class="ellcy-seo-kicker">ELLCY — Event Services &amp; Celebration Experiences</p>

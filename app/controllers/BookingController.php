@@ -29,7 +29,7 @@ class BookingController {
         // Handle AJAX booking POST (stores to MySQL)
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Content-Type: application/json');
-            // CSRF optional — static HTML booking page
+            // The rendered booking page obtains a request token before posting.
             if (!Security::verifyCsrf()) {
                 http_response_code(403);
                 echo json_encode(['success'=>false,'message'=>'Your session expired. Reload the page and try again.']); exit;
@@ -42,7 +42,7 @@ class BookingController {
             $email      = Security::sanitizeEmail($_POST['email'] ?? '') ?: '';
             $phone      = Security::sanitizePhone($_POST['phone'] ?? '');
             $eventType  = Security::sanitizeString($_POST['event_type'] ?? '', 100);
-            $eventDate  = Security::sanitizeString($_POST['event_date'] ?? '', 10);
+            $eventDate  = is_string($_POST['event_date'] ?? null) ? trim($_POST['event_date']) : '';
             $eventVenue = Security::sanitizeString($_POST['venue'] ?? '', 300);
             $eventTime  = Security::sanitizeString($_POST['event_time'] ?? '', 50);
             $guests     = Security::sanitizeInt($_POST['guest_count'] ?? 0, 0, 100000);

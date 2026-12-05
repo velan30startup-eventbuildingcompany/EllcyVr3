@@ -41,3 +41,44 @@ Sender's browser cart -> Share button -> Native share or Copy
 The snapshot contains service names, package names, time slots and
 quantities. Account details, checkout data, prices and tokens are not
 included. The fragment is read by the recipient's browser, not the server.
+
+Developer route map — 5 December 2026 (IST)
+------------------------------------------
+Vercel: vercel.json -> api/index.php -> index.php
+Apache: .htaccess -------------------> index.php
+                                          |
+                                          +-> Security.php -> headers and sessions
+                                          +-> Router.php -> route dispatch
+                                                 |
+GET / ------------------------------------------> HomeController
+                                                    +-> views/pages/home.php
+                                                    +-> optional intro video (see below)
+GET /services, /category, /services/category/* --> ServiceController / LegacyPage
+                                                    +-> CategorySeo + list/card UI
+GET /services/* --------------------------------> LegacyPage / PHP service detail
+GET /blog, /blog/<guide> ------------------------> BlogController -> views/blog
+GET /robots.txt, /sitemap.xml -------------------> index.php
+GET /cart ---------------------------------------> pages/cart.html -> browser storage
+GET/POST /booking -------------------------------> BookingController -> session and token
+POST /enquiry/{stage,light}-decoration ----------> EnquiryController -> token and validation
+       |                                            |
+       +-> booking-date-policy.js (browser)         +-> Security::isBookableEventDate
+                                                         |
+                                             Today in Asia/Kolkata + 7 calendar days
+                                                         |
+                                              MySQL / notification if configured
+GET/POST /login, /register, /account -----------> AuthController -> users and orders
+GET/POST /admin/* ------------------------------> AdminController -> admin role -> MySQL/media
+GET /api/services, /api/categories -------------> ServiceController -> catalogue / bundled fallback
+
+Intro video setup
+-----------------
+The placeholder shows until a video source is configured. No video is
+downloaded on page load; playback is user-initiated.
+- Recommended for Vercel: upload an MP4 to Cloudinary and set
+  ELLCY_HOME_INTRO_URL to its HTTPS res.cloudinary.com video/upload MP4
+  delivery URL. Apply the variable to Production and redeploy.
+- Alternatively, publish public/uploads/branding/ellcy-intro.mp4 and set
+  ELLCY_HOME_INTRO_URL to /uploads/branding/ellcy-intro.mp4 in Vercel.
+- For local Apache, the same file at that location is detected automatically.
+Use a compressed MP4 and provide captions/transcript if it contains speech.

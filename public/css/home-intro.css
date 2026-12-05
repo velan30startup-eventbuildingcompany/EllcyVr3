@@ -1,0 +1,6 @@
+.ellcy-intro-video,.ellcy-intro-placeholder{display:block;width:100%;aspect-ratio:16/9}
+.ellcy-intro-video{height:auto;background:#21112a;object-fit:contain}
+.ellcy-intro-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;color:#fff;background:linear-gradient(135deg,#3b1254,#6a1b9a)}
+.ellcy-intro-placeholder i{font-size:1.65rem}
+.ellcy-intro-placeholder h2{margin:0;font-size:clamp(1.25rem,3vw,1.85rem)}
+.ellcy-intro-placeholder p{margin:0;color:#f3e6fc}

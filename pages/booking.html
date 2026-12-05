@@ -798,18 +798,20 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
 
-            /* ── Min date: 2 days from today ── */
-            var minDate = new Date();
-            minDate.setDate(minDate.getDate() + 2);
-            minDate.setHours(0, 0, 0, 0);
+            /* Use the same India-time calendar cutoff as checkout. */
+            var minimum = window.EllcyBookingDate.minimumDate;
+            var minDate = new Date(minimum() + 'T00:00:00');
             var dateInput = document.getElementById('bkDate');
             dateInput.setAttribute('min', isoLocal(minDate));
+            document.getElementById('bkDateSummary').textContent = 'Available from ' +
+                minDate.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) + '.';
             var calendarMonth = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
             var selectedDate = null;
             var calTitle = document.getElementById('bkCalTitle');
             var calDays = document.getElementById('bkCalDays');
             function isoLocal(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
             function renderCalendar() {
+                var minimumValue = minimum();
                 calTitle.textContent = calendarMonth.toLocaleDateString('en-IN', {month:'long', year:'numeric'});
                 calDays.innerHTML = '';
                 var first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
@@ -819,7 +821,7 @@
                     (function(dayNumber){
                         var candidate = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), dayNumber);
                         var button = document.createElement('button');
-                        button.type = 'button'; button.className = 'bk-cal-day'; button.textContent = dayNumber; button.disabled = candidate < minDate;
+                        button.type = 'button'; button.className = 'bk-cal-day'; button.textContent = dayNumber; button.disabled = isoLocal(candidate) < minimumValue;
                         button.setAttribute('aria-label', candidate.toLocaleDateString('en-IN', {weekday:'long',day:'numeric',month:'long',year:'numeric'}));
                         if (selectedDate && isoLocal(candidate) === isoLocal(selectedDate)) button.classList.add('is-selected');
                         button.addEventListener('click', function(){
@@ -1025,6 +1027,11 @@
                 var eventType = document.getElementById('bkEventType');
                 var eventLabel = eventType.options[eventType.selectedIndex].text;
                 var date = document.getElementById('bkDate').value;
+                if (date < minimum()) {
+                    document.getElementById('bkDateSummary').textContent = 'Choose an event date from ' + minimum() + ' onwards.';
+                    renderCalendar();
+                    return;
+                }
                 var venue = document.getElementById('bkVenue').value.trim();
                 var guests = document.getElementById('bkGuests');
                 var guestLabel = guests.value ? guests.options[guests.selectedIndex].text : '—';

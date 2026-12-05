@@ -3,10 +3,8 @@
  * ELLCY — EnquiryController
  * Handles the Stage Decoration & Light Decoration enquiry forms
  * (services/stage-decoration/index.html, services/light-decoration/index.html).
- * These are static HTML pages, so — same convention as
- * BookingController/RequestCallController — CSRF is not enforced
- * here (no PHP session exists on a static page), but rate limiting,
- * strict input validation and safe file-upload handling are.
+ * The rendered forms obtain a CSRF token before posting. The handlers
+ * also enforce rate limits, date validation, and upload validation.
  */
 class EnquiryController {
 
@@ -108,7 +106,9 @@ class EnquiryController {
         $phone    = Security::sanitizePhone($_POST['phone'] ?? '');
         $emailRaw = trim($_POST['email'] ?? '');
         $email    = $emailRaw !== '' ? Security::sanitizeEmail($emailRaw) : '';
-        $eventDate    = Security::sanitizeString($_POST['event_date'] ?? '', 10);
+        $rawEventDate = $_POST['event_date'] ?? '';
+        if (!is_string($rawEventDate)) return [[], 'Choose a valid event date or leave it blank.'];
+        $eventDate    = trim($rawEventDate);
         $budgetRange  = Security::sanitizeString($_POST['budget_range'] ?? '', 40);
         $location     = Security::sanitizeString($_POST['location'] ?? '', 255);
 
