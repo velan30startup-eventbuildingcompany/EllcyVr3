@@ -73,11 +73,12 @@ GET /api/services, /api/categories -------------> ServiceController -> catalogue
 
 Intro video setup
 -----------------
-The placeholder shows until a video source is configured. No video is
-downloaded on page load; playback is user-initiated.
-- Recommended for Vercel: upload an MP4 to Cloudinary and set
-  ELLCY_HOME_INTRO_URL to its HTTPS res.cloudinary.com video/upload MP4
-  delivery URL. Apply the variable to Production and redeploy.
+The default is a lazy-loaded, non-autoplay YouTube embed of "Carefree"
+by Kevin MacLeod (CC BY 4.0), with a visible credit and watch link.
+- To replace it on Vercel, set ELLCY_HOME_INTRO_URL to the HTTPS YouTube
+  watch/share URL or the 11-character video ID and redeploy Production.
+  The replacement should be public or unlisted with embedding enabled.
+- Cloudinary HTTPS res.cloudinary.com video/upload MP4 URLs still work.
 - Alternatively, publish public/uploads/branding/ellcy-intro.mp4 and set
   ELLCY_HOME_INTRO_URL to /uploads/branding/ellcy-intro.mp4 in Vercel.
 - For local Apache, the same file at that location is detected automatically.

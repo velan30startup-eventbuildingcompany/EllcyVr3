@@ -3,7 +3,7 @@ $page_title       = 'Wedding & Event Services in Chennai | ELLCY';
 $meta_description = 'Discover wedding and event services in Chennai with ELLCY. Explore DJs, Chenda Melam, brass bands, stage décor, photography, catering and more.';
 $meta_title       = 'Wedding & Event Services in Chennai | ELLCY';
 $preload_image    = PUBLIC_URL . '/uploads/home/service-dj.webp';
-$extra_css        = ['home-intro.css?v=20261205.1'];
+$extra_css        = ['home-intro.css?v=20261205.2'];
 $minimal_home_scripts = true;
 require VIEWS_PATH . '/layouts/header.php';
 ?>
@@ -100,11 +100,17 @@ require VIEWS_PATH . '/layouts/header.php';
           <source src="<?= Security::e($introVideo) ?>" type="video/mp4"/>
           Your browser does not support this video player.
         </video>
-      <?php else: ?>
-        <div class="ellcy-intro-placeholder">
-          <i class="fa-solid fa-film" aria-hidden="true"></i>
-          <h2>Introducing ELLCY</h2>
-          <p>Our intro video is coming soon.</p>
+      <?php elseif ($introYouTubeId !== null): ?>
+        <iframe class="ellcy-intro-video" width="640" height="360"
+          src="https://www.youtube-nocookie.com/embed/<?= Security::e($introYouTubeId) ?>?playsinline=1"
+          title="<?= $isSampleVideo ? 'Carefree by Kevin MacLeod — temporary music preview' : 'ELLCY introduction video' ?>"
+          loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        <div class="ellcy-intro-credit">
+          <?php if ($isSampleVideo): ?>
+            Temporary preview: “Carefree” by <a href="https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037">Kevin MacLeod</a>
+            (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+          <?php endif; ?>
+          <a href="https://www.youtube.com/watch?v=<?= Security::e($introYouTubeId) ?>">Watch on YouTube</a>
         </div>
       <?php endif; ?>
     </div>

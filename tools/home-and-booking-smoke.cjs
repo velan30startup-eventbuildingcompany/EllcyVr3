@@ -17,8 +17,13 @@ const base = process.argv[2] || 'http://127.0.0.1:8775';
       assert.equal(await page.locator('main h1').count(), 1);
       assert.equal(await page.locator('head link[rel="canonical"]').getAttribute('href'), base + '/');
       assert.equal(await page.locator('.ellcy-seo-visual img').count(), 0);
-      const panel = page.locator('.ellcy-seo-visual :is(video, .ellcy-intro-placeholder)');
+      const panel = page.locator('.ellcy-seo-visual :is(video, iframe)');
       assert.equal(await panel.count(), 1);
+      if (await panel.evaluate(el => el.tagName === 'IFRAME')) {
+        assert.match(await panel.getAttribute('src'), /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?playsinline=1$/);
+        assert.ok(await panel.getAttribute('title'));
+        assert.equal(await page.locator('.ellcy-intro-credit a').last().isVisible(), true);
+      }
       const bounds = await panel.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width + 1, `Intro panel at ${width}px`);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
