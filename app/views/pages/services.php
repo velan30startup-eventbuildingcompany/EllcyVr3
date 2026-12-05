@@ -144,7 +144,7 @@ $page_title = $categorySeo['title'] ?? ('ELLCY | ' . $page['title']);
 $meta_title = $page_title;
 $meta_description = $categorySeo['description'] ?? ('Browse ' . $page['title'] . ' packages and prices from ELLCY event services in Chennai.');
 $canonical_url = $categorySeo ? (rtrim(APP_URL, '/') . CategorySeo::canonicalPath($type)) : null;
-$extra_css = ['header2.css', 'services.css', 'seo-content.css'];
+$extra_css = ['header2.css', 'services.css'];
 $skip_data_js = true;
 require VIEWS_PATH . '/layouts/header.php';
 
@@ -265,7 +265,6 @@ $renderCard = static function (array $card): void {
 </main>
 
 <?php if ($categorySeo): ?>
-  <?= CategorySeo::renderSection($categorySeo) ?>
   <script type="application/ld+json"><?= CategorySeo::jsonLd($categorySeo, $canonical_url) ?></script>
 <?php endif; ?>
 

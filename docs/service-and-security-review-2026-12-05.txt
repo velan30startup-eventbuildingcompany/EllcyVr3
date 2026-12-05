@@ -1,0 +1,45 @@
+ELLCY services and defensive security review — 5 December 2026 (IST)
+====================================================================
+
+Changes
+-------
+- Removed the "Plan your Chennai celebration" and FAQ panel from the
+  shared service/category templates. Also removed its FAQ schema, copy,
+  and CSS. Titles, descriptions, canonicals, Service schema, and
+  breadcrumbs remain. Service details and booking controls were not removed.
+- Set X-Frame-Options to DENY and CSP frame-ancestors to 'none' in PHP and
+  Apache. Outbound video embeds retain their own frame-src allow-list.
+- Explicitly disabled URL-based PHP session IDs and extended no-store
+  protection to logout, callback, and enquiry routes.
+
+Verification
+------------
+- Test tool: tools/service-page-smoke.cjs. Local checks covered 35 service
+  and category URLs, plus 32 browser checks on eight routes at 320, 390,
+  768, and 1440 pixels. No horizontal document or header overflow was
+  detected on these routes.
+- Live baseline: HTTPS responses sent HSTS, CSP, X-Frame-Options,
+  X-Content-Type-Options, and Referrer-Policy. The issued application
+  session cookie used Secure, HttpOnly and SameSite=Lax.
+- Code review confirmed bcrypt password hashing, login/reset rate-limit
+  calls, prepared database queries, admin role checks, and signed-in
+  customer order lookups scoped to their account. This is not a full
+  authorization audit; distributed rate-limit durability and authenticated
+  production operations were not validated.
+
+Outstanding / not applicable to this release
+--------------------------------------------
+- Admin MFA was not verified or enforced by this update. Confirm provider
+  enforcement and test a permitted admin before requiring it in production.
+- The reviewed app is a service-booking and enquiry site. No card checkout,
+  ticket issuance, or ticket-drop queue was identified in the reviewed
+  routes. No PCI compliance, CAPTCHA, or signed ticket implementation is
+  claimed. Use hosted checkout and server-side order verification if
+  payments are introduced.
+- Project-specific WAF rules and database/backup encryption require
+  hosting/provider access and were not verified.
+- The CSP still permits legacy inline scripts/styles. Removing that
+  exception requires legacy-template migration and regression testing.
+- Consent/notice, retention, and deletion need a defined business policy
+  and a verified operational workflow. This review does not certify DPDP,
+  GDPR, or PCI-DSS compliance.

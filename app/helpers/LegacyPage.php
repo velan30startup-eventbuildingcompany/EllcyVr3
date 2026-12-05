@@ -146,12 +146,9 @@ final class LegacyPage
                 . '<meta property="og:url" content="' . Security::e($canonicalUrl) . '"/>'
                 . '<meta property="og:image" content="' . Security::e(rtrim(PUBLIC_URL, '/') . '/uploads/branding/ellcy-og-2026.jpg') . '"/>'
                 . '<meta name="twitter:card" content="summary_large_image"/>'
-                . '<link rel="stylesheet" href="' . Security::e(PUBLIC_URL . '/css/seo-content.css?v=20261118.1') . '"/>'
                 . '<script>window.ELLCY_CATEGORY_TYPE=' . json_encode($categorySlug, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';</script>'
                 . '<script type="application/ld+json">' . CategorySeo::jsonLd($categorySeo, $canonicalUrl) . '</script>';
             $html = preg_replace('/<\/head>/i', $ogTags . '</head>', $html, 1) ?? $html;
-            $seoSection = CategorySeo::renderSection($categorySeo);
-            $html = preg_replace('/<footer\s+class=["\']site-footer["\']/i', $seoSection . '<footer class="site-footer"', $html, 1) ?? $html;
         }
 
         $seoPages = [

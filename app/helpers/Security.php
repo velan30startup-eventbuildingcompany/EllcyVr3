@@ -264,7 +264,7 @@ class Security {
         if (headers_sent()) return;
         header_remove('X-Powered-By');
         header('X-Content-Type-Options: nosniff');
-        header('X-Frame-Options: SAMEORIGIN');
+        header('X-Frame-Options: DENY');
         header('X-Permitted-Cross-Domain-Policies: none');
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
@@ -274,7 +274,7 @@ class Security {
         if (APP_BASE !== '' && str_starts_with($path, APP_BASE . '/')) {
             $path = substr($path, strlen(APP_BASE));
         }
-        if (preg_match('#^/(?:admin|account|cart|booking|login|register|forgot-password|reset-password|api/(?:auth|csrf|uploads))(?:/|$)#', $path)) {
+        if (preg_match('#^/(?:admin|account|cart|booking|login|logout|register|forgot-password|reset-password|request-for-call|enquiry|api/(?:auth|csrf|uploads))(?:/|$)#', $path)) {
             header('Cache-Control: private, no-store');
             header('X-Robots-Tag: noindex, nofollow');
         }
@@ -286,7 +286,7 @@ class Security {
             . "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com; "
             . "media-src 'self' blob: https://res.cloudinary.com; "
             . "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://*.clerk.accounts.dev https://*.clerk.com; "
-            . "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+            . "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
             . (HTTPS_ACTIVE ? '; upgrade-insecure-requests' : ''));
         if (HTTPS_ACTIVE) {
             header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
@@ -298,6 +298,7 @@ class Security {
         if (session_status() === PHP_SESSION_NONE) {
             ini_set('session.use_strict_mode', '1');
             ini_set('session.use_only_cookies', '1');
+            ini_set('session.use_trans_sid', '0');
             ini_set('session.cookie_httponly', '1');
             ini_set('session.cookie_samesite', 'Lax');
             ini_set('session.cookie_secure', HTTPS_ACTIVE ? '1' : '0');
