@@ -239,8 +239,8 @@ final class LegacyPage
             ) ?? $html;
         }
         $html = str_replace(
-            ['auth.js?v=20261016.2', '/js/services.js?v=20261016.2', '/css/services.css?v=20261016.2', '/js/media-gallery.js?v=20261016.2'],
-            ['auth.js?v=20261118.1', '/js/services.js?v=20261204.2', '/css/services.css?v=20261204.2', '/js/media-gallery.js?v=20261204.1'],
+            ['auth.js?v=20261016.2', '/js/services.js?v=20261016.2', '/css/services.css?v=20261016.2', '/js/media-gallery.js?v=20261016.2', '/js/catering-staff-calc.js?v=20261016.2'],
+            ['auth.js?v=20261118.1', '/js/services.js?v=20261204.2', '/css/services.css?v=20261204.2', '/js/media-gallery.js?v=20261204.1', '/js/catering-staff-calc.js?v=20261206.1'],
             $html
         );
 
@@ -324,6 +324,8 @@ final class LegacyPage
             $html = preg_replace('#</body>#i', $shareScript . '</body>', $html, 1) ?? $html;
         }
         if ($directory === 'services' || in_array($relativeFile, ['service-description.html', 'service_details.html'], true)) {
+            $actionCss = '<link rel="stylesheet" href="' . Security::e(PUBLIC_URL . '/css/service-actions.css?v=20261206.1') . '"/>';
+            $html = preg_replace('#</head>#i', $actionCss . '</head>', $html, 1) ?? $html;
             // Responsive detail copies keep the same classes, but only the
             // primary copy needs a literal H1 in the document.
             $headingCount = 0;

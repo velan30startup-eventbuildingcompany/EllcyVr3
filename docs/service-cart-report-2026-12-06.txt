@@ -1,0 +1,34 @@
+ELLCY — service cart and button layout review
+6 December 2026 (IST)
+
+Reported issue
+--------------
+On Catering Boys > Breakfast > Banana Leaf, Add to Cart squeezed the
+Add to Cart, Book Now and Request for Call buttons into overlapping pills.
+The production browser check reproduced it at 1345 px: Book Now's icon
+intercepted clicks intended for Add to Cart.
+
+Fix
+---
+- Catering validation messages now render below the buttons, not as a
+  full-width element inside the button row. No empty message takes up space.
+- Shared service button rows wrap at narrow widths instead of shrinking
+  below the width of their labels. Applied to legacy and PHP detail pages.
+- Old calculator responses no longer overwrite a newer selection. The cart
+  cannot use a pending estimate, and it uses the current rate displayed.
+- Breakfast and lunch are now distinct cart entries even with the same
+  guest count, dish range, and serving style.
+
+Verification
+------------
+- Breakfast fixture: 250 guests, 0–10 dishes, 13 staff, ₹11,050.
+- Cart check: breakfast and lunch can coexist; duplicate clicks do not
+  add extra entries, and removing breakfast leaves lunch in the cart.
+- Final local sweep passed: 123 distinct service routes, 369 responsive
+  layout checks and 111 other successful Add to Cart actions. The 850 px
+  labels that had overflowed on the first pass fit after the shared fix.
+- Browser audit tool: tools/service-cart-audit.cjs. The --all mode checks
+  the service HTML templates that contain purchase buttons and selected
+  server-rendered details at 390, 850 and 1345 pixels. The broad pass uses
+  the bundled catalogue; the catering flow uses the calculator API. Only browser-local
+  carts were changed; no live bookings, enquiries or payments were made.

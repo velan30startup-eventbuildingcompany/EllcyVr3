@@ -41,6 +41,8 @@
   })();
 
   function fmt(n) { return Number(n).toLocaleString('en-IN'); }
+  function rate() { return Number(body.getAttribute('data-rate')) || RATE; }
+  var requestVersion = {};
 
   function getSelection(prefix) {
     var guestSel = document.getElementById(prefix + 'GuestCount');
@@ -57,14 +59,17 @@
     var id = prefix + 'CateringStatus';
     var status = document.getElementById(id);
     var button = document.getElementById(prefix + 'Book');
-    if (!status && button && button.parentNode) {
+    if (!status && message && button && button.parentNode) {
       status = document.createElement('p');
       status.id = id;
       status.setAttribute('role', 'status');
       status.style.cssText = 'width:100%;margin:8px 0 0;color:#b42318;font-size:.82rem;font-weight:700;';
-      button.parentNode.appendChild(status);
+      button.parentNode.insertAdjacentElement('afterend', status);
     }
-    if (status) status.textContent = message || '';
+    if (status) {
+      status.textContent = message || '';
+      status.hidden = !message;
+    }
   }
 
   function buildItem(prefix) {
@@ -75,14 +80,15 @@
     }
     selectionMessage(prefix, '');
     var heading = document.querySelector('h1');
-    var image = document.querySelector('.bnc-mosaic img, .bnc-mobile-gallery img, main img');
+    var image = document.querySelector('.bnc-mosaic-main, .bnc-mobile-gallery img, main img');
     var styleLabel = STYLE === 'banana_leaf' ? 'Banana Leaf Style' : 'Buffet Style';
-    var id = 'catering-' + STYLE + '-' + selected.guest + '-' + selected.dish;
+    var serviceKey = body.getAttribute('data-admin-service') || location.pathname;
+    var id = serviceKey + '-' + STYLE + '-' + selected.guest + '-' + selected.dish;
     return {
       uid: id,
       id: id,
       title: heading ? heading.textContent.trim() : 'Catering Boys',
-      price: RATE * selected.staff,
+      price: rate() * selected.staff,
       image: image ? image.getAttribute('src') : '',
       slug: 'catering-boys',
       package: styleLabel + ' · ' + selected.guest + ' guests · ' + selected.dish + ' dishes · ' + selected.staff + ' staff',
@@ -102,7 +108,7 @@
   }
 
   function replaceStaffCard(prefix) {
-    // prefix is 'm' (desktop) or 'd' (mobile)
+    // prefix is 'm' (mobile) or 'd' (desktop)
     var qtyCard = document.getElementById(prefix + 'Qty');
     var card = qtyCard ? qtyCard.closest('.bnc-qty-card') : null;
     if (!card) return null;
@@ -124,7 +130,7 @@
     var totalEl = document.getElementById(prefix + 'Total');
     if (!totalEl) return;
     if (!staffCount) { totalEl.innerHTML = '&#8377;0'; return; }
-    totalEl.innerHTML = '&#8377;' + fmt(RATE) + ' &times; ' + staffCount + ' people = <b>&#8377;' + fmt(RATE * staffCount) + '</b>';
+    totalEl.innerHTML = '&#8377;' + fmt(rate()) + ' &times; ' + staffCount + ' people = <b>&#8377;' + fmt(rate() * staffCount) + '</b>';
   }
 
   function updateStaff(prefix) {
@@ -134,6 +140,9 @@
     if (!guestSel || !dishSel || !readout) return;
     var guest = parseInt(guestSel.value || '0', 10);
     var dish  = dishSel.value;
+    var version = requestVersion[prefix] = (requestVersion[prefix] || 0) + 1;
+    readout.removeAttribute('data-workers');
+    selectionMessage(prefix, '');
     updateTotal(prefix, 0);
     if (!guest || !dish) {
       readout.removeAttribute('data-workers');
@@ -145,15 +154,17 @@
           '&guest_count=' + encodeURIComponent(guest) + '&dish_band=' + encodeURIComponent(dish))
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (data.success) {
+        if (version !== requestVersion[prefix]) return;
+        if (data.success && Number.isInteger(Number(data.workers)) && Number(data.workers) > 0) {
           readout.setAttribute('data-workers', String(data.workers));
           readout.innerHTML = data.workers + ' People';
           updateTotal(prefix, data.workers);
         } else {
-          readout.innerHTML = '<span style="color:#c0392b;font-size:.8rem;">' + (data.message || 'Unable to calculate') + '</span>';
+          readout.textContent = data.message || 'Unable to calculate';
         }
       })
       .catch(function () {
+        if (version !== requestVersion[prefix]) return;
         readout.removeAttribute('data-workers');
         readout.innerHTML = '<span style="color:#c0392b;font-size:.8rem;">Calculation unavailable</span>';
       });
@@ -181,6 +192,9 @@
   function init() {
     setupPrefix('m');
     setupPrefix('d');
+    document.addEventListener('ellcy:catering-admin-data', function () {
+      ['m', 'd'].forEach(function (prefix) { updateTotal(prefix, getSelection(prefix).staff); });
+    });
 
     // Catering pages originally rendered a single inert button. Keep it as
     // the persistent-cart action and add a separate auth-gated Book Now CTA.

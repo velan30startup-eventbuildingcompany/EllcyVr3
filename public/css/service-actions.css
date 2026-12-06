@@ -1,0 +1,22 @@
+/* Keep service actions readable when the side panel narrows or a third
+   button is added by JavaScript. Never shrink a pill below its label. */
+:is(.bnc-info-panel .bnc-cta-row,.bnc-cta-row,.sd-dsk-ctas,.sd-cta-row,.snk-cta-row,.cm-cta-row,.cm-desktop-ctas,.desc-cta-row){
+  flex-wrap:wrap;
+}
+:is(.bnc-info-panel .bnc-cta-row,.bnc-cta-row,.sd-dsk-ctas,.sd-cta-row,.snk-cta-row,.cm-cta-row,.cm-desktop-ctas,.desc-cta-row)
+ > :is(button,a)[class]{
+  flex-grow:1;
+  flex-shrink:0;
+  flex-basis:max-content;
+  min-width:0;
+  max-width:100%;
+  min-height:44px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-align:center;
+}
+@media (max-width:480px){
+  :is(.bnc-info-panel .bnc-cta-row,.bnc-cta-row,.sd-cta-row,.snk-cta-row,.cm-cta-row,.desc-cta-row) > :is(.bnc-btn-call,.sd-btn-call,.snk-btn-call,.cm-btn-call)[class] {
+    flex-basis:100%;
+  }
+}
