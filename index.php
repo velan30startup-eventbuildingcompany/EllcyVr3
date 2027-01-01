@@ -47,6 +47,8 @@ require_once __DIR__ . '/app/controllers/BookingController.php';
 require_once __DIR__ . '/app/controllers/AdminController.php';
 require_once __DIR__ . '/app/controllers/EnquiryController.php';
 require_once __DIR__ . '/app/controllers/AuthController.php';
+require_once __DIR__ . '/app/helpers/GoogleLogin.php';
+if (!$isCacheablePublicGet) GoogleLogin::restore(false);
 require_once __DIR__ . '/app/controllers/UploadController.php';
 require_once __DIR__ . '/app/controllers/VendorController.php';
 
@@ -311,6 +313,8 @@ $router->get('/search', function () {
 // ── CUSTOMER AUTH (separate from /admin auth) ────────────────────────
 $router->any('/register', fn() => (new AuthController())->registerPage());
 $router->any('/login',    fn() => (new AuthController())->loginPage());
+$router->get('/login/google', fn() => (new AuthController())->googleLogin(false));
+$router->get('/login/google/callback', fn() => (new AuthController())->googleLogin(true));
 $router->get('/logout',   fn() => (new AuthController())->logout());
 $router->get('/api/auth/me', fn() => (new AuthController())->me());
 $router->get('/api/csrf', fn() => (new UploadController())->csrf());

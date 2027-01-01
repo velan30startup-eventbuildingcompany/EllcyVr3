@@ -38,6 +38,7 @@
   <div class="auth-error"><?= htmlspecialchars($error) ?></div>
   <?php endif; ?>
 
+  <?php require __DIR__ . '/google-login.php'; ?>
   <form method="POST" action="">
     <input type="hidden" name="csrf_token" value="<?= Security::csrfToken() ?>">
     <input type="hidden" name="return_to" value="<?= htmlspecialchars($return_to) ?>">

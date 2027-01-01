@@ -5,6 +5,23 @@
  */
 class User {
 
+    // A verified email alone must never grant access to an existing account.
+    public static function googleCustomer(array $profile): ?array {
+        $user = Database::fetchOne('SELECT id,name,role,status,email FROM users WHERE google_sub=?', [$profile['sub']]);
+        if ($user) {
+            if ($user['role'] !== 'user' || $user['status'] !== 'active'
+                || strcasecmp($user['email'], $profile['email']) !== 0) return null;
+            Database::query('UPDATE users SET last_login=NOW() WHERE id=?', [$user['id']]);
+            return $user;
+        }
+        if (self::emailExists($profile['email'])) return null;
+        $id = Database::insert(
+            "INSERT INTO users (google_sub,name,email,role,status,last_login) VALUES (?,?,?,'user','active',NOW())",
+            [$profile['sub'], $profile['name'], $profile['email']]
+        );
+        return ['id' => $id, 'name' => $profile['name']];
+    }
+
     public static function findByEmail(string $email): ?array {
         return Database::fetchOne("SELECT * FROM users WHERE email = ?", [$email]) ?: null;
     }

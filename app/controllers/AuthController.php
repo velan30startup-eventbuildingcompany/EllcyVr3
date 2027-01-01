@@ -40,7 +40,8 @@ class AuthController {
 
     public function loginPage(): void {
         if (!empty($_SESSION['user_id'])) { Router::redirect($this->returnTo()); }
-        $error = '';
+        $error = isset($_GET['google_error'])
+            ? 'Google sign-in was not completed. If you already have an account, use your original sign-in method.' : '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Security::requireCsrf();
             if (!Security::checkRateLimit('user_login', Security::getIp())) {
@@ -59,9 +60,7 @@ class AuthController {
                 } else {
                     $existing = $email ? User::findByEmail($email) : null;
                     LoginHistory::log($existing ? (int)$existing['id'] : null, $email, 'password', false);
-                    $error = $existing
-                        ? 'Invalid email or password.'
-                        : 'No account found with this email. Please create an account first to continue.';
+                    $error = 'Invalid email or password.';
                     sleep(1);
                 }
             }
@@ -70,7 +69,30 @@ class AuthController {
         require VIEWS_PATH . '/pages/login.php';
     }
 
+    public function googleLogin(bool $callback): void {
+        if (!GoogleLogin::enabled()) {
+            http_response_code(404);
+            return;
+        }
+        if (!empty($_SESSION['user_id'])) Router::redirect('/');
+        header('Referrer-Policy: no-referrer');
+        $return_to = '/';
+        try {
+            if (!$callback) GoogleLogin::start($this->returnTo());
+            [$profile, $return_to] = GoogleLogin::finish();
+            $user = User::googleCustomer($profile);
+            if ($user) {
+                GoogleLogin::signIn($user);
+                Router::redirect($return_to);
+            }
+        } catch (Throwable $e) {
+            error_log('ELLCY Google sign-in failed: ' . get_class($e));
+        }
+        Router::redirect('/login?google_error=1&return_to=' . rawurlencode($return_to));
+    }
+
     public function logout(): void {
+        GoogleLogin::restore(true);
         $_SESSION = [];
         if (ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();

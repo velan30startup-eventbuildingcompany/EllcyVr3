@@ -64,6 +64,7 @@
   <div class="auth-error"><?= htmlspecialchars($error) ?></div>
   <?php endif; ?>
 
+  <?php require __DIR__ . '/google-login.php'; ?>
   <div class="auth-tabs" role="tablist">
     <button type="button" class="auth-tab active" id="tabEmailBtn" role="tab" aria-selected="true">Email &amp; Password</button>
     <button type="button" class="auth-tab" id="tabPhoneBtn" role="tab" aria-selected="false">Phone (OTP)</button>

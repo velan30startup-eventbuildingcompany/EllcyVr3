@@ -25,6 +25,7 @@ INSERT INTO site_settings (setting_key, setting_val) VALUES
 
 -- 2. USERS
 CREATE TABLE users (
+  google_sub VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL UNIQUE,
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   clerk_user_id VARCHAR(80),
   name          VARCHAR(100) NOT NULL,
