@@ -65,6 +65,17 @@ final class GoogleLogin {
             && function_exists('curl_init');
     }
 
+    public static function available(): bool {
+        if (!self::enabled()) return false;
+        try {
+            self::prepareStorage();
+            return true;
+        } catch (Throwable $e) {
+            error_log('ELLCY Google login storage unavailable: ' . get_class($e) . ' ' . $e->getCode());
+            return false;
+        }
+    }
+
     private static function cookie(string $value, int $expires): void {
         if (!setcookie(self::COOKIE, $value, [
             'path'=>'/', 'secure'=>true, 'httponly'=>true, 'samesite'=>'Lax', 'expires'=>$expires

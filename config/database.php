@@ -41,6 +41,7 @@ class Database {
             $probeTimeout = APP_ENV === 'production' ? 2.0 : 0.25;
             $probe = @fsockopen(DB_HOST, (int)DB_PORT, $probeError, $probeMessage, $probeTimeout);
             if ($probe === false) {
+                error_log('ELLCY MySQL connection probe failed: ' . (int)$probeError);
                 throw new RuntimeException('Database temporarily unavailable.');
             }
             fclose($probe);
