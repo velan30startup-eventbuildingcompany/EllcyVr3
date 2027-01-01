@@ -37,9 +37,7 @@ final class GoogleLogin {
     }
 
     public static function restore(bool $logout): void {
-        if (!empty($_SESSION['google_login'])) {
-            unset($_SESSION['google_login'], $_SESSION['user_id'], $_SESSION['user_name']);
-        }
+        unset($_SESSION['google_login'], $_SESSION['user_id'], $_SESSION['user_name']);
         $token = $_COOKIE[self::SESSION] ?? '';
         if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/D', $token)) return;
         $digest = hash('sha256', $token);
@@ -65,6 +63,43 @@ final class GoogleLogin {
             && function_exists('curl_init');
     }
 
+    // Short-lived, browser-only identity for onboarding. Never a database user ID.
+    private const PROFILE = '__Host-ellcy-profile';
+
+    private static function profileKey(): string {
+        if (!self::enabled()) throw new RuntimeException();
+        return hash_hkdf('sha256', getenv('GOOGLE_CLIENT_SECRET'), 32, 'ellcy-profile-v1');
+    }
+
+    public static function saveProfile(?array $profile): void {
+        $value = '';
+        $expires = 1;
+        if ($profile !== null) {
+            $expires = time() + (isset($profile['phone']) ? SESSION_LIFETIME : 900);
+            $profile['expires'] = $expires;
+            $profile['csrf'] = bin2hex(random_bytes(24));
+            $iv = random_bytes(12);
+            $body = openssl_encrypt(json_encode($profile, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+                'aes-256-gcm', self::profileKey(), OPENSSL_RAW_DATA, $iv, $tag, APP_ORIGIN);
+            if ($body === false) throw new RuntimeException();
+            $value = base64_encode($iv . $tag . $body);
+            if (strlen($value)>3500) throw new RuntimeException();
+        }
+        if (!setcookie(self::PROFILE, $value, ['path'=>'/', 'secure'=>true, 'httponly'=>true,
+            'samesite'=>'Lax', 'expires'=>$expires])) throw new RuntimeException();
+    }
+
+    public static function profile(): ?array {
+        $value = $_COOKIE[self::PROFILE] ?? '';
+        if (!is_string($value) || !$value || !self::enabled()) return null;
+        $raw = base64_decode($value, true);
+        if (!$raw || strlen($raw)<29) return null;
+        $body = openssl_decrypt(substr($raw,28), 'aes-256-gcm', self::profileKey(), OPENSSL_RAW_DATA,
+            substr($raw,0,12), substr($raw,12,16), APP_ORIGIN);
+        $profile = $body === false ? null : json_decode($body,true);
+        return ($profile['expires'] ?? 0) > time() ? $profile : null;
+    }
+
     public static function available(): bool {
         if (!self::enabled()) return false;
         try {
@@ -83,10 +118,9 @@ final class GoogleLogin {
     }
 
     public static function start(string $path): void {
-        self::prepareStorage();
         $verifier = bin2hex(random_bytes(32));
         $expires = time() + 600;
-        if (strlen($path) > 1000) $path = '/';
+        if (strlen($path) > 500) $path = '/';
         self::cookie(json_encode([$verifier, $path, $expires], JSON_THROW_ON_ERROR), $expires);
         $query = http_build_query([
             'client_id'=>getenv('GOOGLE_CLIENT_ID'),

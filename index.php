@@ -311,19 +311,19 @@ $router->get('/search', function () {
 });
 
 // ── CUSTOMER AUTH (separate from /admin auth) ────────────────────────
-$router->any('/register', fn() => (new AuthController())->registerPage());
-$router->any('/login',    fn() => (new AuthController())->loginPage());
+foreach (['/register','/forgot-password','/reset-password'] as $legacyPath) {
+    $router->any($legacyPath, fn() => Router::redirect('/login?return_to=' . rawurlencode(is_string($_GET['return_to'] ?? null) ? $_GET['return_to'] : '/')));
+}
+$router->any('/login/profile', fn() => (new AuthController())->profilePage());
+$router->get('/privacy', static function () { require VIEWS_PATH . '/pages/privacy.php'; });
+$router->get('/login',    fn() => (new AuthController())->loginPage());
 $router->get('/login/google', fn() => (new AuthController())->googleLogin(false));
 $router->get('/login/google/callback', fn() => (new AuthController())->googleLogin(true));
 $router->get('/logout',   fn() => (new AuthController())->logout());
 $router->get('/api/auth/me', fn() => (new AuthController())->me());
 $router->get('/api/csrf', fn() => (new UploadController())->csrf());
-$router->post('/api/auth/otp/send',   fn() => (new AuthController())->sendPhoneOtp());
-$router->post('/api/auth/otp/verify', fn() => (new AuthController())->verifyPhoneOtp());
 $router->post('/api/uploads/jewellery-reference', fn() => (new UploadController())->jewelleryReference());
 $router->post('/api/uploads/jewellery-reference/remove', fn() => (new UploadController())->removeJewelleryReference());
-$router->any('/forgot-password', fn() => (new AuthController())->forgotPasswordPage());
-$router->any('/reset-password',  fn() => (new AuthController())->resetPasswordPage());
 $router->any('/account',         fn() => (new AuthController())->accountPage());
 
 // ── CATERING STAFF CALCULATION (Excel-sourced lookup) ────────────────

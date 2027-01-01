@@ -67,7 +67,7 @@
      checkout screen instead. */
   function getMyBookingsPath() { return getAccountPath() + '#orders'; }
   function getLoginPath()    { return ROOT_PREFIX + 'login'; }
-  function getRegisterPath() { return ROOT_PREFIX + 'register'; }
+  function getRegisterPath() { return getLoginPath(); }
   function getAccountPath()  { return ROOT_PREFIX + 'account'; }
   function getAuthMePath()   { return ROOT_PREFIX + 'api/auth/me'; }
   function currentPathForReturn() {
@@ -187,7 +187,6 @@
       'html.ellcy-mobile-home header .ellcy-mobile-context,html.ellcy-mobile-home header .sd-mobile-context{display:none!important}' +
       'html.ellcy-mobile-inner header .ellcy-mobile-brand,html.ellcy-mobile-inner header .ellcy-mobile-brand-wrap{display:none!important}' +
       'html.ellcy-mobile-inner header .ellcy-mobile-context,html.ellcy-mobile-inner header .sd-mobile-context{order:1!important;margin:0 52px 0 4px!important;font-size:1.02rem!important;font-weight:800!important}' +
-      '.ellcy-drawer-signin,.ellcy-drawer-createacct,.ellcy-drawer-account a{color:#fff!important}' +
       '.ellcy-drawer-nav a{color:#1a1a2e!important}' +
       '.ellcy-drawer-nav a i{color:#6a1b9a!important}' +
       '}';
@@ -382,9 +381,7 @@
       guestMenu.className = 'ellcy-acct-menu';
       guestMenu.innerHTML =
         '<a href="' + getLoginPath() + '?return_to=' + encodeURIComponent(currentPathForReturn()) + '">' +
-          '<i class="fa-solid fa-right-to-bracket"></i> Sign In</a>' +
-        '<a href="' + getRegisterPath() + '?return_to=' + encodeURIComponent(currentPathForReturn()) + '">' +
-          '<i class="fa-solid fa-user-plus"></i> Create Account</a>';
+          '<i class="fa-solid fa-right-to-bracket"></i> Sign In</a>';
       wrap.appendChild(guestMenu);
       btn.addEventListener('click', function(e){
         if (window.matchMedia && window.matchMedia('(hover: hover)').matches) return; /* desktop: let link navigate */

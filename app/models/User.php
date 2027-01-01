@@ -6,18 +6,29 @@
 class User {
 
     // A verified email alone must never grant access to an existing account.
-    public static function googleCustomer(array $profile): ?array {
-        $user = Database::fetchOne('SELECT id,name,role,status,email FROM users WHERE google_sub=?', [$profile['sub']]);
+    public static function findGoogleCustomer(array $profile): ?array {
+        $user = Database::fetchOne('SELECT id,name,role,status,email,phone FROM users WHERE google_sub=?', [$profile['sub']]);
         if ($user) {
             if ($user['role'] !== 'user' || $user['status'] !== 'active'
-                || strcasecmp($user['email'], $profile['email']) !== 0) return null;
+                || strcasecmp($user['email'], $profile['email']) !== 0) throw new RuntimeException();
+        }
+        return $user;
+    }
+
+    public static function googleCustomer(array $profile): ?array {
+        $user = self::findGoogleCustomer($profile);
+        if ($user) {
+            if (empty($user['phone'])) {
+                Database::query('UPDATE users SET name=?, phone=? WHERE id=? AND phone IS NULL', [$profile['name'], $profile['phone'], $user['id']]);
+                $user['name'] = $profile['name'];
+            }
             Database::query('UPDATE users SET last_login=NOW() WHERE id=?', [$user['id']]);
             return $user;
         }
         if (self::emailExists($profile['email'])) return null;
         $id = Database::insert(
-            "INSERT INTO users (google_sub,name,email,role,status,last_login) VALUES (?,?,?,'user','active',NOW())",
-            [$profile['sub'], $profile['name'], $profile['email']]
+            "INSERT INTO users (google_sub,name,email,phone,role,status,last_login) VALUES (?,?,?,?,'user','active',NOW())",
+            [$profile['sub'], $profile['name'], $profile['email'], $profile['phone']]
         );
         return ['id' => $id, 'name' => $profile['name']];
     }

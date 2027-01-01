@@ -72,35 +72,7 @@
           <input type="tel" id="phone" name="phone" class="acct-input" value="<?= htmlspecialchars($user['phone'] ?? '') ?>" required/>
         </div>
       </div>
-      <div class="acct-field">
-        <label class="acct-label">Email Address</label>
-        <input type="email" class="acct-input" value="<?= htmlspecialchars($user['email'] ?? '') ?>" disabled/>
-      </div>
-      <div class="acct-field">
-        <label class="acct-label" for="address">Address <span style="text-transform:none;font-weight:400">(optional)</span></label>
-        <input type="text" id="address" name="address" class="acct-input" value="<?= htmlspecialchars($user['address'] ?? '') ?>"/>
-      </div>
       <button type="submit" class="acct-btn"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
-    </form>
-  </div>
-
-  <!-- Account Settings: password -->
-  <div class="acct-card" id="settings">
-    <h2><i class="fa-solid fa-gear"></i> Account Settings — Change Password</h2>
-    <form method="POST" action="<?= htmlspecialchars(APP_BASE) ?>/account#settings">
-      <input type="hidden" name="csrf_token" value="<?= Security::csrfToken() ?>">
-      <input type="hidden" name="action" value="password">
-      <div class="acct-row">
-        <div class="acct-field">
-          <label class="acct-label" for="current_password">Current Password</label>
-          <input type="password" id="current_password" name="current_password" class="acct-input" required autocomplete="current-password"/>
-        </div>
-        <div class="acct-field">
-          <label class="acct-label" for="new_password">New Password</label>
-          <input type="password" id="new_password" name="new_password" class="acct-input" required minlength="8" autocomplete="new-password"/>
-        </div>
-      </div>
-      <button type="submit" class="acct-btn"><i class="fa-solid fa-key"></i> Update Password</button>
     </form>
   </div>
 

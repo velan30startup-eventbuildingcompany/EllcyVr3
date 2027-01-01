@@ -12,6 +12,15 @@ class BookingController {
         // Preserve the exact URL (including query string, e.g. ?mode=buynow)
         // so the user returns to finish their booking after logging in.
         if (empty($_SESSION['user_id'])) {
+            if (GoogleLogin::profile()) {
+                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    header('Content-Type: application/json');
+                    http_response_code(503);
+                    echo json_encode(['success'=>false, 'message'=>'Please finish saving your profile before booking.']);
+                    exit;
+                }
+                Router::redirect('/account');
+            }
             $returnTo = $_SERVER['REQUEST_URI'] ?? '/booking';
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Content-Type: application/json');
