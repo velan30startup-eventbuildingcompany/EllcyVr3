@@ -146,7 +146,19 @@ class BookingController {
             $qty = Security::sanitizeInt($raw['qty'] ?? 1, 1, 50);
             $price = round(max(0, min(10000000, (float)($raw['price'] ?? 0))), 2);
             $packageSlug = Security::sanitizeString((string)($raw['package_slug'] ?? ''), 120);
-            if ($packageSlug !== '') {
+            if (SupabaseStore::enabled() && preg_match('/^dj-(p[1-7])-(?:Morning|Evening|Both)$/D',$id,$match)) {
+                $html=file_get_contents(ROOT_PATH.'/services/dj/index.html');
+                $published=SupabaseStore::request('catalog',['slug'=>'eq.dj','select'=>'prices'])[0]['prices']??[];
+                $expected=null;
+                foreach (Catalog::legacy($html,[]) as $field=>$definition) {
+                    if ($definition[2]!==$match[1]) continue;
+                    $expected=(int)($published[$field]??$definition[1]);
+                    $title='DJ – '.$definition[0];
+                    break;
+                }
+                if (!$expected || $expected!=$price) return [];
+                $packageSlug='';
+            } elseif ($packageSlug !== '') {
                 $package = Database::fetchOne(
                     "SELECT p.slug,p.label,p.price,s.slug AS service_slug
                      FROM service_packages p JOIN services s ON s.id=p.service_id
@@ -157,6 +169,7 @@ class BookingController {
                 $title = (string)$package['label'];
                 $price = (float)$package['price'];
             }
+            if ($price<=0) return [];
             $item = [
                 'id' => $id, 'title' => $title, 'price' => $price, 'qty' => $qty,
                 'package' => Security::sanitizeString((string)($raw['package'] ?? ''), 120),
