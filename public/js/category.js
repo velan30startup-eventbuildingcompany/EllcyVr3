@@ -146,7 +146,7 @@
       a.innerHTML = `
         <div class="category-card">
           <div class="category-image">
-            <img src="${esc(item.img)}" alt="${esc(item.name)}" loading="lazy"/>
+            ${serviceThumbnail(item.slug, item.name, item.img)}
           </div>
           <div class="category-name">${esc(item.name)}</div>
           <p class="category-desc">${esc(item.desc || CATEGORY_DESCRIPTIONS[item.slug] || 'Explore packages and options for this event service.')}</p>

@@ -2,7 +2,6 @@
 $page_title       = 'Wedding & Event Services in Chennai | ELLCY';
 $meta_description = 'Discover wedding and event services in Chennai with ELLCY. Explore DJs, Chenda Melam, brass bands, stage décor, photography, catering and more.';
 $meta_title       = 'Wedding & Event Services in Chennai | ELLCY';
-$preload_image    = PUBLIC_URL . '/uploads/home/service-dj.webp';
 $extra_css        = ['home-intro.css?v=20261205.2'];
 $minimal_home_scripts = true;
 require VIEWS_PATH . '/layouts/header.php';

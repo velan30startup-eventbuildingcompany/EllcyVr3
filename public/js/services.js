@@ -664,7 +664,7 @@
       a.setAttribute('aria-label', cat.name);
       a.innerHTML =
         '<div class="card-image">' +
-          '<img src="' + esc(cat.img) + '" alt="' + esc(cat.name) + '" loading="lazy"/>' +
+          serviceThumbnail(cat.slug, cat.name, cat.img) +
         '</div>' +
         '<div class="card-body">' +
           '<h3 class="card-title">' + esc(cat.name) + '</h3>' +

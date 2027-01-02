@@ -437,9 +437,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const div = document.createElement('div');
       div.className = 'category-item' + (isHidden ? ' hidden-category' : '');
       div.setAttribute('role','listitem');
-      const imageLoading = idx === 0 ? 'eager' : 'lazy';
-      const imagePriority = idx === 0 ? ' fetchpriority="high"' : '';
-      div.innerHTML = `<div class="category-image"><img src="${cat.image}" alt="${cat.name}" loading="${imageLoading}" decoding="async"${imagePriority}/></div><p>${cat.name}</p>`;
+      div.innerHTML = `<div class="category-image">${serviceThumbnail(slug, cat.name, cat.image, true, idx === 0)}</div><p></p>`;
+      div.querySelector('p').textContent = cat.name;
       div.addEventListener('click', () => window.location.href = 'services?type=' + encodeURIComponent(slug));
       catContainer.appendChild(div);
     });
