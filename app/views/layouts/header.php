@@ -20,7 +20,7 @@
   <?php if (!empty($meta_title)): ?>
   <meta property="og:title" content="<?= Security::e($meta_title) ?>"/>
   <meta property="og:description" content="<?= Security::e($meta_description ?? '') ?>"/>
-  <meta property="og:type" content="website"/>
+  <meta property="og:type" content="<?= Security::e($og_type ?? 'website') ?>"/>
   <meta property="og:site_name" content="ELLCY"/>
   <meta property="og:locale" content="en_IN"/>
   <meta property="og:url" content="<?= Security::e($canonicalUrl) ?>"/>

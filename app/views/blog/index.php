@@ -16,7 +16,18 @@ require __DIR__ . '/header.php';
 
   <section class="blog-index blog-shell" aria-labelledby="latest-guides">
     <p class="blog-kicker" style="color:#6a1b9a">Planning resources</p>
-    <h2 id="latest-guides">Latest ELLCY guide</h2>
+    <h2 id="latest-guides">Wedding planning guides</h2>
+    <?php foreach ($guides as $slug=>$guide): ?>
+    <article class="blog-card" style="margin-bottom:24px">
+      <img src="<?= PUBLIC_URL ?>/uploads/home/<?= Security::e($guide['image']) ?>.webp" width="560" height="420" alt="<?= Security::e($guide['alt']) ?>" loading="lazy"/>
+      <div class="blog-card__body">
+        <p class="blog-card__meta"><?= Security::e($guide['topic']) ?></p>
+        <h3><?= Security::e($guide['title']) ?></h3>
+        <p><?= Security::e($guide['summary']) ?></p>
+        <a href="<?= APP_URL ?>/blog/<?= Security::e($slug) ?>">Read the <?= Security::e(strtolower($guide['topic'])) ?> guide →</a>
+      </div>
+    </article>
+    <?php endforeach; ?>
     <article class="blog-card">
       <img src="<?= PUBLIC_URL ?>/uploads/home/event-wedding.webp" width="560" height="420" alt="Tamil bride and groom during a wedding celebration" loading="lazy"/>
       <div class="blog-card__body">

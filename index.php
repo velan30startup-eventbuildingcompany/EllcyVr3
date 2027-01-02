@@ -124,6 +124,7 @@ $router->get('/sitemap.xml', static function (): void {
         ['/blog/complete-wedding-event-planning-chennai', '0.8'],
         ['/vendor-signup', '0.5'],
     ];
+    foreach (array_keys(BlogController::guides()) as $slug) $routes[] = ['/blog/'.$slug, '0.8'];
     echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
     echo "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
     foreach ($routes as [$path, $priority]) {
@@ -239,6 +240,11 @@ $router->get('/services/category/:slug', function (string $slug) use ($serveLega
 });
 
 $router->get('/blog', fn() => (new BlogController())->index());
+if (str_contains($earlyPath, '/blog/')) {
+    foreach (array_keys(BlogController::guides()) as $slug) {
+        $router->get('/blog/'.$slug, fn() => (new BlogController())->guide($slug));
+    }
+}
 $router->get('/blog/complete-wedding-event-planning-chennai', fn() => (new BlogController())->article());
 
 // Clean service-detail routes are resolved by PHP. Legacy /index.html URLs
