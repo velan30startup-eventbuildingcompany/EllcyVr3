@@ -8,9 +8,12 @@ class AuthController {
 
     public function loginPage(): void {
         $return_to = $this->returnTo();
-        if (!empty($_SESSION['user_id'])) Router::redirect($return_to);
+        $reset = isset($_GET['reset']) && SupabaseStore::emailEnabled();
+        $forgot = isset($_GET['forgot']) && SupabaseStore::emailEnabled();
+        if (!$reset && !$forgot && !empty($_SESSION['user_id'])) Router::redirect($return_to);
         $profile = GoogleLogin::profile();
-        if ($profile) Router::redirect(isset($profile['phone']) ? '/account' : '/login/profile');
+        if ($profile && !$reset && !$forgot) Router::redirect(isset($profile['phone']) ? '/account' : '/login/profile');
+        $profile = null;
         $error = isset($_GET['google_error']) ? 'Sign-in was cancelled or could not be completed. Please try again.' : '';
         $signup = ($_GET['create'] ?? '') === '1';
         $email = '';
@@ -20,6 +23,21 @@ class AuthController {
             if (!Security::verifyCsrf() || ($_SERVER['HTTP_ORIGIN'] ?? '') !== APP_ORIGIN) {
                 http_response_code(403);
                 $error = 'Please refresh the page and try again.';
+            } elseif ($forgot || $reset) {
+                try {
+                    if (!Security::checkRateLimit('email_recovery')) throw new RuntimeException();
+                    if ($reset) {
+                        SupabaseStore::resetPassword($_POST['recovery'] ?? '', $password);
+                        GoogleLogin::saveProfile(null);
+                        GoogleLogin::restore(true);
+                        Router::redirect('/login?changed=1');
+                    }
+                    if (!filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>150) throw new RuntimeException();
+                    SupabaseStore::requestReset($email);
+                    $notice = 'If this email is registered, check your inbox for a reset link.';
+                } catch (Throwable $e) {
+                    $error = 'Could not complete your request. Check your details or request a fresh link later.';
+                }
             } elseif (!filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>150
                 || !$password || strlen($password)>72 || ($signup && strlen($password)<8)) {
                 $error = 'Enter a valid email and password. New passwords must be 8–72 bytes.';

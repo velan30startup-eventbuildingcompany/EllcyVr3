@@ -36,22 +36,41 @@ final class SupabaseStore {
         return GoogleLogin::enabled() && self::enabled() && getenv('SUPABASE_PUBLISHABLE_KEY');
     }
 
-    public static function authenticateEmail(string $email, string $password, bool $signup): ?array {
+    private static function authRequest(string $endpoint, array $payload, string $token=''): array {
         $base = rtrim((string)getenv('SUPABASE_URL'), '/');
         $key = (string)getenv('SUPABASE_PUBLISHABLE_KEY');
         if (!self::emailEnabled() || !preg_match('~^https://[a-z0-9]+\.supabase\.co$~D', $base)
             || !str_starts_with($key,'sb_publishable_')) throw new RuntimeException();
-        $ch = curl_init($base.'/auth/v1/'.($signup ? 'signup' : 'token?grant_type=password'));
+        $headers = ['apikey: '.$key, 'Content-Type: application/json'];
+        if ($token !== '') $headers[] = 'Authorization: Bearer '.$token;
+        $ch = curl_init($base.'/auth/v1/'.$endpoint);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>4, CURLOPT_TIMEOUT=>12,
-            CURLOPT_HTTPHEADER=>['apikey: '.$key, 'Content-Type: application/json'],
-            CURLOPT_POSTFIELDS=>json_encode(compact('email','password'), JSON_THROW_ON_ERROR)
+            CURLOPT_CUSTOMREQUEST=>$token === '' ? 'POST' : 'PUT',
+            CURLOPT_HTTPHEADER=>$headers,
+            CURLOPT_POSTFIELDS=>json_encode($payload, JSON_THROW_ON_ERROR)
         ]);
         $body = curl_exec($ch);
         $code = curl_getinfo($ch,CURLINFO_HTTP_CODE);
         if ($body===false || $code<200 || $code>=300) throw new RuntimeException('', $code);
+        return $body === '' ? [] : json_decode($body,true,32,JSON_THROW_ON_ERROR);
+    }
+
+    public static function requestReset(string $email): void {
+        self::authRequest('recover', compact('email'));
+    }
+
+    public static function resetPassword(string $token,string $password): void {
+        if (!preg_match('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/D',$token)
+            || strlen($token)>8192 || strlen($password)<8 || strlen($password)>72) throw new RuntimeException();
+        $result = self::authRequest('user',compact('password'),$token);
+        $customer = self::byGoogle('email:'.$result['id']);
+        if ($customer) self::request('sessions',['user_id'=>'eq.'.(int)$customer['id']],'DELETE');
+    }
+
+    public static function authenticateEmail(string $email, string $password, bool $signup): ?array {
+        $result = self::authRequest($signup ? 'signup' : 'token?grant_type=password', compact('email','password'));
         if ($signup) return null;
-        $result = json_decode($body,true,32,JSON_THROW_ON_ERROR);
         $user = $result['user'] ?? [];
         if (empty($result['access_token']) || empty($user['email_confirmed_at'])
             || !preg_match('/^[a-f0-9-]{36}$/D', $user['id'] ?? '')

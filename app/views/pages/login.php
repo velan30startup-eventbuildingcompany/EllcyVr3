@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <meta name="robots" content="noindex, nofollow"/>
   <title>ELLCY | Login</title>
+  <script>
+    const fragment = new URLSearchParams(location.hash.slice(1));
+    if (fragment.get('type') === 'recovery' && fragment.has('access_token') && !location.search.includes('reset=1')) {
+      location.replace(<?= json_encode(APP_BASE . '/login?reset=1') ?> + location.hash);
+    } else if (fragment.has('access_token')) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars(PUBLIC_URL) ?>/uploads/branding/favicon.svg?v=20261016.2"/>
   <link rel="alternate icon" type="image/png" sizes="32x32" href="<?= htmlspecialchars(PUBLIC_URL) ?>/uploads/branding/favicon-32.png"/>
   <link rel="apple-touch-icon" sizes="180x180" href="<?= htmlspecialchars(PUBLIC_URL) ?>/uploads/branding/apple-touch-icon.png"/>
@@ -38,7 +46,34 @@
 </head>
 <body>
 <main class="auth-card">
-  <?php $signup = $signup ?? false; ?>
+  <?php $signup = $signup ?? false; $recovering = !empty($forgot) || !empty($reset); ?>
+  <?php if ($recovering): ?>
+  <h1>Reset your password</h1>
+  <p class="auth-sub" role="status"><?= Security::e($notice ?? ($reset ? 'Choose a new password of at least 8 characters.' : 'Enter your ELLCY account email to receive a reset link.')) ?></p>
+  <?php if ($error): ?><p class="auth-error" role="alert"><?= Security::e($error) ?></p><?php endif; ?>
+  <form method="post">
+    <?= Security::csrfField() ?>
+    <?php if ($reset): ?>
+      <input type="hidden" name="recovery" id="recovery">
+      <label for="new-password">New password</label>
+      <input class="auth-input" id="new-password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+      <button class="auth-btn" type="submit">Save password</button>
+      <script>
+        if (fragment.get('type')==='recovery' && fragment.has('access_token')) {
+          document.getElementById('recovery').value=fragment.get('access_token');
+        } else {
+          document.getElementById('recovery').form.hidden=true;
+          document.querySelector('.auth-sub').innerHTML='<a href="?forgot=1">Request a fresh reset link</a>';
+        }
+      </script>
+    <?php else: ?>
+      <label for="email">Email address</label>
+      <input class="auth-input" type="email" id="email" name="email" autocomplete="email" maxlength="150" required>
+      <button class="auth-btn" type="submit">Send reset link</button>
+    <?php endif; ?>
+  </form>
+  <footer><a href="<?= Security::e(APP_BASE) ?>/login">Back to login</a></footer>
+  <?php else: ?>
   <h1><?= $profile ? 'Your details' : ($signup ? 'Join <span>ELLCY</span>' : 'Log in to <span>ELLCY</span>') ?></h1>
   <?php if ($error): ?><p class="auth-error" role="alert"><?= Security::e($error) ?></p><?php endif; ?>
   <?php if ($profile): ?>
@@ -72,7 +107,6 @@
         <button class="auth-btn" type="submit"><?= $signup ? 'Create account' : 'Log in' ?> <span aria-hidden="true">→</span></button>
       </form>
       <script>
-        if (location.hash.includes('access_token=')) history.replaceState(null,'',location.pathname+location.search);
         document.getElementById('reveal').addEventListener('click',function(){
           const field=document.getElementById('password');
           const show=field.type==='password';
@@ -80,6 +114,8 @@
           this.setAttribute('aria-pressed',String(show));
         });
       </script>
+      <?php if (!$signup): ?><p><a href="<?= Security::e(APP_BASE) ?>/login?forgot=1">Forgot password?</a></p><?php endif; ?>
+      <?php if (isset($_GET['changed'])): ?><p role="status">Password updated. Log in with your new password.</p><?php endif; ?>
     <?php endif; ?>
   <?php else: ?>
     <p class="auth-sub">Sign-in is temporarily unavailable. Please try again later.</p>
@@ -94,6 +130,7 @@
     <?php if ($profile): ?><a href="<?= Security::e(APP_BASE) ?>/logout">Sign out</a><?php endif; ?>
     <a href="<?= Security::e(APP_BASE) ?>/privacy">Privacy policy</a>
   </footer>
+  <?php endif; ?>
 </main>
 </body>
 </html>
