@@ -316,7 +316,7 @@ foreach (['/register','/forgot-password','/reset-password'] as $legacyPath) {
 }
 $router->any('/login/profile', fn() => (new AuthController())->profilePage());
 $router->get('/privacy', static function () { require VIEWS_PATH . '/pages/privacy.php'; });
-$router->get('/login',    fn() => (new AuthController())->loginPage());
+$router->any('/login',    fn() => (new AuthController())->loginPage());
 $router->get('/login/google', fn() => (new AuthController())->googleLogin(false));
 $router->get('/login/google/callback', fn() => (new AuthController())->googleLogin(true));
 $router->get('/logout',   fn() => (new AuthController())->logout());

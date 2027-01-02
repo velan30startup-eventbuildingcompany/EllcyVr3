@@ -32,6 +32,34 @@ final class SupabaseStore {
         return $rows;
     }
 
+    public static function emailEnabled(): bool {
+        return GoogleLogin::enabled() && self::enabled() && getenv('SUPABASE_PUBLISHABLE_KEY');
+    }
+
+    public static function authenticateEmail(string $email, string $password, bool $signup): ?array {
+        $base = rtrim((string)getenv('SUPABASE_URL'), '/');
+        $key = (string)getenv('SUPABASE_PUBLISHABLE_KEY');
+        if (!self::emailEnabled() || !preg_match('~^https://[a-z0-9]+\.supabase\.co$~D', $base)
+            || !str_starts_with($key,'sb_publishable_')) throw new RuntimeException();
+        $ch = curl_init($base.'/auth/v1/'.($signup ? 'signup' : 'token?grant_type=password'));
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>4, CURLOPT_TIMEOUT=>12,
+            CURLOPT_HTTPHEADER=>['apikey: '.$key, 'Content-Type: application/json'],
+            CURLOPT_POSTFIELDS=>json_encode(compact('email','password'), JSON_THROW_ON_ERROR)
+        ]);
+        $body = curl_exec($ch);
+        $code = curl_getinfo($ch,CURLINFO_HTTP_CODE);
+        if ($body===false || $code<200 || $code>=300) throw new RuntimeException('', $code);
+        if ($signup) return null;
+        $result = json_decode($body,true,32,JSON_THROW_ON_ERROR);
+        $user = $result['user'] ?? [];
+        if (empty($result['access_token']) || empty($user['email_confirmed_at'])
+            || !preg_match('/^[a-f0-9-]{36}$/D', $user['id'] ?? '')
+            || strcasecmp($user['email'] ?? '', $email)!==0) throw new RuntimeException();
+        // A colon cannot appear in an accepted Google subject. Never match by email alone.
+        return ['sub'=>'email:'.$user['id'],'email'=>$user['email'],'name'=>''];
+    }
+
     public static function byGoogle(string $sub): ?array {
         $row = self::request('customers',['google_sub'=>'eq.'.$sub,'limit'=>1])[0] ?? null;
         return $row ? $row + ['role'=>'user'] : null;

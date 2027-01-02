@@ -12,6 +12,32 @@ class AuthController {
         $profile = GoogleLogin::profile();
         if ($profile) Router::redirect(isset($profile['phone']) ? '/account' : '/login/profile');
         $error = isset($_GET['google_error']) ? 'Sign-in was cancelled or could not be completed. Please try again.' : '';
+        $signup = ($_GET['create'] ?? '') === '1';
+        $email = '';
+        if ($_SERVER['REQUEST_METHOD']==='POST' && SupabaseStore::emailEnabled()) {
+            $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+            $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+            if (!Security::verifyCsrf() || ($_SERVER['HTTP_ORIGIN'] ?? '') !== APP_ORIGIN) {
+                http_response_code(403);
+                $error = 'Please refresh the page and try again.';
+            } elseif (!filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>150
+                || !$password || strlen($password)>72 || ($signup && strlen($password)<8)) {
+                $error = 'Enter a valid email and password. New passwords must be 8–72 bytes.';
+            } elseif (!Security::checkRateLimit('customer_email')) {
+                http_response_code(429);
+                $error = 'Too many attempts. Please try again later.';
+            } else {
+                try {
+                    $identity = SupabaseStore::authenticateEmail($email,$password,$signup);
+                    if ($signup) Router::redirect('/login?verify=1&return_to='.rawurlencode($return_to));
+                    $this->completeLogin($identity,$return_to);
+                } catch (Throwable $e) {
+                    $error = $e->getCode()===429 ? 'Too many attempts. Please try again later.'
+                        : ($signup ? 'Could not create your account. Try again later or use Google.'
+                            : 'Could not log in. Check your email and password, and confirm your email first.');
+                }
+            }
+        }
         require VIEWS_PATH . '/pages/login.php';
     }
 
@@ -23,21 +49,25 @@ class AuthController {
         try {
             if (!$callback) GoogleLogin::start($this->returnTo());
             [$profile, $return_to] = GoogleLogin::finish();
-            if (GoogleLogin::available()) {
-                $user = User::findGoogleCustomer($profile);
-                if ($user && !empty($user['phone'])) {
-                    GoogleLogin::signIn($user);
-                    GoogleLogin::saveProfile(null);
-                    Router::redirect($return_to);
-                }
-            }
-            $profile['return_to'] = $return_to;
-            GoogleLogin::saveProfile($profile);
-            Router::redirect('/login/profile');
+            $this->completeLogin($profile,$return_to);
         } catch (Throwable $e) {
             error_log('Google sign-in failed: ' . get_class($e));
             Router::redirect('/login?google_error=1&return_to=' . rawurlencode($return_to));
         }
+    }
+
+    private function completeLogin(array $profile, string $returnTo): void {
+        if (GoogleLogin::available()) {
+            $user = User::findGoogleCustomer($profile);
+            if ($user && !empty($user['phone'])) {
+                GoogleLogin::signIn($user);
+                GoogleLogin::saveProfile(null);
+                Router::redirect($returnTo);
+            }
+        }
+        $profile['return_to'] = $returnTo;
+        GoogleLogin::saveProfile($profile);
+        Router::redirect('/login/profile');
     }
 
     public function profilePage(): void {
