@@ -411,7 +411,10 @@ $router->any('/admin/login', fn() => Router::redirect('babylogin', 307));
 $router->post('/admin/sign-out', fn() => BookingPanel::logout());
 $router->get('/admin/index.php', static fn() => Router::redirect('/admin'));
 $router->get('/admin/logout',   fn() => (new AdminController())->logout());
-$router->get('/admin', fn() => BookingPanel::enabled() ? BookingPanel::dashboard() : (new AdminController())->dashboard());
+$router->any('/admin', fn() => BookingPanel::enabled() ? BookingPanel::dashboard() : (new AdminController())->dashboard());
+$router->any('/planner', fn() => Operations::portal());
+$router->post('/api/visit', fn() => Operations::visit());
+$router->get('/api/published-prices', fn() => Operations::prices());
 $router->get('/admin/dashboard',fn() => Router::redirect('admin'));
 
 // Services CRUD

@@ -5,12 +5,12 @@ final class SupabaseStore {
         return getenv('SUPABASE_URL') || getenv('SUPABASE_SECRET_KEY');
     }
 
-    private static function request(string $table, array $query, string $method='GET', ?array $data=null): array {
+    public static function request(string $table, array $query=[], string $method='GET', ?array $data=null): array {
         $url = rtrim((string)getenv('SUPABASE_URL'), '/');
         $key = (string)getenv('SUPABASE_SECRET_KEY');
         if (!preg_match('~^https://[a-z0-9]+\.supabase\.co$~D', $url)
             || !preg_match('/^sb_secret_[\w-]+$/D', $key)) throw new RuntimeException('Storage not configured');
-        $path = $url.'/rest/v1/ellcy_'.$table;
+        $path = $url.'/rest/v1/'.($table==='visit'?'rpc/':'').'ellcy_'.$table;
         if ($query) $path .= '?'.http_build_query($query, '', '&', PHP_QUERY_RFC3986);
         $ch = curl_init($path);
         curl_setopt_array($ch, [
@@ -26,7 +26,7 @@ final class SupabaseStore {
             error_log("ELLCY $method $table failed ($code)");
             throw new RuntimeException('Storage unavailable');
         }
-        if ($method==='DELETE') return [];
+        if ($method==='DELETE' || $table==='visit') return [];
         $rows = json_decode($body,true,32,JSON_THROW_ON_ERROR);
         if ($method!=='GET' && count($rows)!==1) throw new RuntimeException('Write not confirmed');
         return $rows;

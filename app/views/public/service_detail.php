@@ -378,6 +378,11 @@ if (empty($cfg['serviceKey'])) {
     return;
 }
 
+if (!empty($catalogPreview)) return $cfg;
+$catalogKey = Catalog::key($serviceRoute);
+$published = Catalog::find($catalogKey);
+Catalog::packages($cfg,$published['prices'] ?? []);
+if (!empty($published['overview'])) $cfg['overviewHtml'] = nl2br(Security::e($published['overview']));
 $fallbackImage = (string)$cfg['img'];
 $adminSlug = (string)($cfg['adminSlug'] ?? '');
 $isMakeOver = !empty($cfg['makeOverActions']);
@@ -505,5 +510,6 @@ $canonicalUrl = $base . '/services/' . trim($serviceRoute, '/') . '/';
 <?php if ($showReferenceUpload): ?><script>window.ELLCY_JEWELLERY_SERVICE = <?= json_encode((string)$cfg['serviceKey']) ?>;</script><script src="<?= $e(PUBLIC_URL) ?>/js/jewellery-reference.js?v=20260811.2"></script><?php endif; ?>
 <script src="<?= $e(PUBLIC_URL) ?>/js/media-gallery.js?v=20260831.1"></script>
 <script src="<?= $e(PUBLIC_URL) ?>/js/service-desc.js?v=20260924.1"></script>
+<?= Catalog::script($published) ?>
 </body>
 </html>

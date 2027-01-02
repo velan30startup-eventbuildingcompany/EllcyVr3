@@ -34,7 +34,7 @@ final class BookingPanel {
     }
 
     // Per-instance IP throttle, independent of the unavailable MySQL database.
-    private static function allowed(): bool {
+    public static function allowed(): bool {
         $bucket = hash('sha256',Security::getIp());
         $file = fopen(sys_get_temp_dir().'/ellcy-login-'.$bucket,'c+');
         if (!$file) return false;
@@ -81,13 +81,7 @@ final class BookingPanel {
     public static function dashboard(): void {
         self::headers();
         if (!self::authenticated()) Router::redirect('babylogin');
-        try {
-            $rows = SupabaseStore::recentBookings();
-        } catch (Throwable $e) {
-            http_response_code(503);
-            $rows = null;
-        }
-        require VIEWS_PATH.'/admin/recent.php';
+        Operations::manage();
     }
 
     public static function logout(): void {

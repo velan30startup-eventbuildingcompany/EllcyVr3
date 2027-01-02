@@ -285,7 +285,7 @@ class Security {
             . "img-src 'self' data: blob: https:; "
             . "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; "
             . "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com; "
-            . "media-src 'self' blob: https://res.cloudinary.com; "
+            . "media-src 'self' blob: https://res.cloudinary.com https://dwzwfyoalsxiyeifmfmj.supabase.co; "
             . "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://*.clerk.accounts.dev https://*.clerk.com; "
             . "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
             . (HTTPS_ACTIVE ? '; upgrade-insecure-requests' : ''));

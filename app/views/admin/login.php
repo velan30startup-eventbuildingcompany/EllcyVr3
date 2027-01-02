@@ -30,7 +30,7 @@
 <body>
 <div class="login-card">
   <div class="login-logo">ELLCY</div>
-  <div class="login-sub">Admin Dashboard</div>
+  <div class="login-sub"><?= empty($plannerMode)?'Admin Dashboard':'Event Planner' ?></div>
 
   <?php if (!empty($error)): ?>
   <div class="login-error show"><?= htmlspecialchars($error) ?></div>
@@ -92,7 +92,7 @@
     <button type="submit" class="login-btn">Sign In</button>
   </form>
   <?php endif; ?>
-  <div class="login-footer">ELLCY Admin Panel &copy; <?= date('Y') ?></div>
+  <div class="login-footer">ELLCY &copy; <?= date('Y') ?></div>
 </div>
 </body>
 </html>

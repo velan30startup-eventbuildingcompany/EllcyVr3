@@ -62,5 +62,6 @@ try{var c=JSON.parse(localStorage.getItem('ellcy_cart')||'[]');var n=Array.isArr
 <?php if (!empty($inline_js)): ?>
 <script><?= $inline_js ?></script>
 <?php endif; ?>
+<?= Catalog::script([]) ?>
 </body>
 </html>

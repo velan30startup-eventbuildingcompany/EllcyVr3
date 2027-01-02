@@ -339,7 +339,12 @@ final class LegacyPage
         }
 
         header('Content-Type: text/html; charset=UTF-8');
-        echo $html;
+        $published = [];
+        if ($directory === 'services' && (str_contains($html,'tabOverview') || str_contains($html,'dec-overview'))) {
+            $published = Catalog::find($serviceRoute);
+            if ($published) Catalog::legacy($html,$published['prices']);
+        }
+        echo str_replace('</body>',Catalog::script($published).'</body>',$html);
         return true;
     }
 }
