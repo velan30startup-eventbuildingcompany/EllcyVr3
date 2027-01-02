@@ -3,10 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Customer account privacy policy | ELLCY</title>
-<style>body{max-width:42rem;padding:2rem 6%;margin:auto;font:1rem/1.65 system-ui;color:#21152f}a,h2{color:#6a1b9a}h1,h2{line-height:1.2}a{overflow-wrap:anywhere}</style>
+<style>body{max-width:42rem;padding:2rem 6%;margin:auto;font:1rem/1.5 "Segoe UI",system-ui,sans-serif;color:#21152f}a,h2{color:#6a1b9a}h1,h2{line-height:1.2;letter-spacing:-.03em}a{overflow-wrap:anywhere}</style>
 <main>
 <a href="<?= Security::e(APP_BASE) ?>/">ELLCY</a>
 <h1>Customer account privacy policy</h1>
+<p>If you sign up with email and password, Supabase Auth verifies your email and manages your password. ELLCY stores your customer profile and booking history in Supabase.</p>
 <p>You can browse ELLCY without signing in. When you choose Google sign-in, Google shares your account identifier, verified email and basic profile information with ELLCY. We use your identifier to recognise you, your email to identify the account, and your name to prefill your profile. ELLCY does not receive your Google password.</p>
 <h2>Your details and bookings</h2>
 <p>We ask for your name and mobile number to manage your account and contact you about bookings. If you submit a booking, ELLCY processes the event information, contact details, selected services and any files you submit to handle the request. Booking information may be sent to the ELLCY team by email.</p>

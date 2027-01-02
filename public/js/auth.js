@@ -218,7 +218,7 @@
       : ('<div class="ellcy-drawer-account">' +
            '<a class="ellcy-drawer-signin" href="' + getLoginPath() + returnQS + '">' +
              '<i class="fa-solid fa-user"></i> Hello, sign in</a>' +
-           '<a class="ellcy-drawer-createacct" href="' + getRegisterPath() + returnQS + '">Create account</a>' +
+           '<a class="ellcy-drawer-createacct" href="' + getRegisterPath() + returnQS + '&amp;create=1">Create account</a>' +
          '</div>');
 
     drawer.innerHTML =
@@ -362,45 +362,25 @@
 
       /* ── Sign in / Account widget ──────────────────────────── */
       var wrap = document.createElement('div');
-      wrap.className = 'ellcy-acct';
+      wrap.className = 'ellcy-acct ellcy-guest';
       actionsGroup.appendChild(wrap);
 
       var btn = document.createElement('a');
       btn.className = 'ellcy-acct-btn';
       btn.href = getLoginPath() + '?return_to=' + encodeURIComponent(currentPathForReturn());
-      btn.setAttribute('aria-label', 'Sign in to your account');
-      btn.innerHTML =
-        '<span class="ellcy-acct-icon"><i class="fa-solid fa-user"></i></span>' +
-        '<span class="ellcy-acct-text">' +
-          '<span class="ellcy-acct-line1">Hello, sign in</span>' +
-          '<span class="ellcy-acct-line2">Account &amp; Lists <i class="fa-solid fa-caret-down"></i></span>' +
-        '</span>';
+      btn.innerHTML = '<i class="fa-solid fa-user" aria-hidden="true"></i> Log in';
       wrap.appendChild(btn);
-
-      var guestMenu = document.createElement('div');
-      guestMenu.className = 'ellcy-acct-menu';
-      guestMenu.innerHTML =
-        '<a href="' + getLoginPath() + '?return_to=' + encodeURIComponent(currentPathForReturn()) + '">' +
-          '<i class="fa-solid fa-right-to-bracket"></i> Sign In</a>';
-      wrap.appendChild(guestMenu);
-      btn.addEventListener('click', function(e){
-        if (window.matchMedia && window.matchMedia('(hover: hover)').matches) return; /* desktop: let link navigate */
-        e.preventDefault();
-        guestMenu.classList.toggle('open');
-      });
-      document.addEventListener('click', function(e){
-        if (!wrap.contains(e.target)) guestMenu.classList.remove('open');
-      });
 
       checkAuth(function(auth) {
         openDrawerFn = buildDrawer(auth);
 
         if (!auth.loggedIn) return; /* logged-out state already rendered above */
-        guestMenu.remove();
+        wrap.classList.remove('ellcy-guest');
 
         var initial = (auth.name || 'A').trim().charAt(0).toUpperCase();
         var firstName = (auth.name || 'Account').trim().split(' ')[0];
-        btn.removeAttribute('href');
+        btn.href = getAccountPath();
+        btn.setAttribute('aria-label', 'My account');
         btn.classList.add('is-logged-in');
         btn.innerHTML =
           '<span class="ellcy-acct-avatar">' + initial + '</span>' +

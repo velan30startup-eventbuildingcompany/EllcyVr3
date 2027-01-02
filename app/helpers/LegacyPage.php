@@ -240,7 +240,7 @@ final class LegacyPage
         }
         $html = str_replace(
             ['auth.js?v=20261016.2', '/js/services.js?v=20261016.2', '/css/services.css?v=20261016.2', '/js/media-gallery.js?v=20261016.2', '/js/catering-staff-calc.js?v=20261016.2'],
-            ['auth.js?v=20261118.1', '/js/services.js?v=20261204.2', '/css/services.css?v=20261204.2', '/js/media-gallery.js?v=20261204.1', '/js/catering-staff-calc.js?v=20261206.1'],
+            ['auth.js?v=20261222.1', '/js/services.js?v=20261204.2', '/css/services.css?v=20261204.2', '/js/media-gallery.js?v=20261204.1', '/js/catering-staff-calc.js?v=20261206.1'],
             $html
         );
 
@@ -276,10 +276,11 @@ final class LegacyPage
         /* Replace the historical text-only wordmark on every routed legacy
            page without editing hundreds of archived templates individually. */
         if (!preg_match('/\/brand\.css(?:\?[^"\']*)?["\']/i', $html)) {
-            $brandCss = '<link rel="stylesheet" href="' . Security::e(PUBLIC_URL . '/css/brand.css?v=20261016.2') . '"/>';
+            $brandCss = '<link rel="stylesheet" href="' . Security::e(PUBLIC_URL . '/css/brand.css?v=20261222.1') . '"/>';
             $html = preg_replace('/<\/head>/i', $brandCss . '</head>', $html, 1) ?? $html;
         }
 
+        $html = str_replace('brand.css?v=20261016.2', 'brand.css?v=20261222.1', $html);
         if (!preg_match('/favicon\.svg/i', $html)) {
             $favicons = '<link rel="icon" type="image/svg+xml" href="' . Security::e(PUBLIC_URL . '/uploads/branding/favicon.svg?v=20261016.2') . '"/>'
                 . '<link rel="alternate icon" type="image/png" sizes="32x32" href="' . Security::e(PUBLIC_URL . '/uploads/branding/favicon-32.png') . '"/>'
