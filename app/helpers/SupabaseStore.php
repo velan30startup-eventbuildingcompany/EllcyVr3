@@ -85,16 +85,28 @@ final class SupabaseStore {
     }
 
     public static function createCustomer(array $profile): array {
-        return self::request('customers', [], 'POST', [
+        $fields = [
             'google_sub'=>$profile['sub'], 'email'=>$profile['email'],
             'name'=>$profile['name'], 'phone'=>$profile['phone']
-        ])[0];
+        ];
+        $created = self::request('customers', [], 'POST', $fields)[0];
+        // Use the same read path as a returning customer before starting a session.
+        $saved = self::byGoogle($profile['sub']);
+        if (!$saved || empty($created['id']) || $saved['id'] !== $created['id']
+            || $saved['status'] !== 'active' || array_diff_assoc($fields, $saved)) {
+            throw new RuntimeException('Customer save not confirmed');
+        }
+        return $saved;
     }
 
     public static function customer(int $id, ?array $changes=null): array {
         $rows = self::request('customers',['id'=>'eq.'.$id,'status'=>'eq.active','select'=>'id,name,email,phone'],
             $changes ? 'PATCH' : 'GET', $changes);
-        return $rows[0] ?? throw new RuntimeException('Customer unavailable');
+        $saved = $rows[0] ?? throw new RuntimeException('Customer unavailable');
+        if ($saved['id'] !== $id || ($changes && array_diff_assoc($changes, $saved))) {
+            throw new RuntimeException('Customer changes not confirmed');
+        }
+        return $saved;
     }
 
     public static function start(string $digest, int $id): void {
