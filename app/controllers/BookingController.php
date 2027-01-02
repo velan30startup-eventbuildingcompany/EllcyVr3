@@ -3,7 +3,6 @@
  * ELLCY — BookingController
  * Tries to serve existing pages/booking.html first.
  * Falls back to PHP view when HTML is not present.
- * The PHP view also handles the AJAX POST to store bookings in MySQL.
  */
 class BookingController {
     public function show(): void {
@@ -35,7 +34,7 @@ class BookingController {
             Router::redirect('login?return_to=' . urlencode($returnTo));
         }
 
-        // Handle AJAX booking POST (stores to MySQL)
+        // Confirm only after the configured store acknowledges the write.
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Content-Type: application/json');
             // The rendered booking page obtains a request token before posting.
@@ -69,7 +68,13 @@ class BookingController {
             [$venueImages, $uploadError] = $this->handleVenueImages();
             if ($uploadError) { echo json_encode(['success'=>false,'message'=>$uploadError]); exit; }
 
-            $items = $this->normaliseItems(json_decode($itemsJson, true));
+            try {
+                $items = $this->normaliseItems(is_string($itemsJson) ? json_decode($itemsJson, true) : null);
+            } catch (Throwable $e) {
+                http_response_code(503);
+                echo json_encode(['success'=>false,'message'=>'Unable to verify package pricing. Please retry later.']);
+                exit;
+            }
             if (!$items) {
                 echo json_encode(['success'=>false,'message'=>'Your booking does not contain any valid services.']); exit;
             }
@@ -80,7 +85,7 @@ class BookingController {
             }
             unset($item);
             $subtotal = array_sum(array_map(fn($i) => $i['price'] * $i['qty'], $items));
-            $id = Order::create([
+            $details = [
                 'user_id'     => $_SESSION['user_id'],
                 'name'        => $name, 'email' => $email,
                 'phone'       => '+91'.preg_replace('/[^0-9]/','',$phone),
@@ -89,17 +94,33 @@ class BookingController {
                 'event_time'  => $eventTime,
                 'guest_count' => $guests ?: null, 'items' => $items,
                 'subtotal'    => $subtotal, 'total' => $subtotal, 'note' => $note,
-            ]);
-            Upload::attachToOrder($referenceTokens, $id, (int)$_SESSION['user_id']);
-            $ref = Database::fetchOne('SELECT order_ref FROM orders WHERE id=?',[$id])['order_ref'] ?? '';
-            BookingNotifier::send([
+            ];
+            if (SupabaseStore::enabled()) {
+                $details['reference_tokens'] = $referenceTokens;
+                try {
+                    $ref = SupabaseStore::book($details);
+                } catch (Throwable $e) {
+                    http_response_code(503);
+                    echo json_encode(['success'=>false,'message'=>'We could not confirm this booking. Check My Bookings before retrying.']);
+                    exit;
+                }
+            } else {
+                $id = Order::create($details);
+                Upload::attachToOrder($referenceTokens, $id, (int)$_SESSION['user_id']);
+                $ref = Database::fetchOne('SELECT order_ref FROM orders WHERE id=?',[$id])['order_ref'] ?? '';
+            }
+            try {
+                BookingNotifier::send([
                 'order_ref' => $ref, 'name' => $name, 'email' => $email,
                 'phone' => '+91'.preg_replace('/[^0-9]/','',$phone),
                 'event_type' => $eventType, 'event_date' => $eventDate,
                 'event_venue' => $eventVenue, 'event_time' => $eventTime,
                 'guest_count' => $guests, 'note' => $note,
                 'items' => $items, 'total' => $subtotal,
-            ]);
+                ]);
+            } catch (Throwable $e) {
+                error_log('ELLCY booking saved but notification failed');
+            }
             echo json_encode(['success'=>true,'order_ref'=>$ref,'message'=>'Booking confirmed!']); exit;
         }
         // Serve existing HTML page
@@ -132,7 +153,7 @@ class BookingController {
                      WHERE p.slug=? AND p.status='active' AND s.status='active' LIMIT 1",
                     [$packageSlug]
                 );
-                if (!$package) continue;
+                if (!$package) return [];
                 $title = (string)$package['label'];
                 $price = (float)$package['price'];
             }
@@ -162,7 +183,7 @@ class BookingController {
         }
 
         $dir = ROOT_PATH . '/uploads/venues/';
-        if (!is_dir($dir)) { mkdir($dir, 0755, true); }
+        if (!SupabaseStore::enabled() && !is_dir($dir)) { mkdir($dir, 0755, true); }
 
         $stored = [];
 
@@ -179,6 +200,14 @@ class BookingController {
                 $singleFile, ENQUIRY_UPLOAD_MAX_SIZE, ['image/jpeg','image/png','image/webp','image/gif']
             );
             if ($inspection['errors']) return [null, implode(' ', $inspection['errors'])];
+            if (SupabaseStore::enabled()) {
+                // Vercel has no durable uploads directory. Keep small validated
+                // attachments private and atomic with the booking.
+                $bytes = file_get_contents($singleFile['tmp_name']);
+                if ($bytes === false) return [null, 'Could not read the venue image.'];
+                $stored[] = ['extension'=>$inspection['extension'],'base64'=>base64_encode($bytes)];
+                continue;
+            }
             $ext = $inspection['extension'];
             $filename = 'venue_' . bin2hex(random_bytes(12)) . '.' . $ext;
             if (!move_uploaded_file($files['tmp_name'][$i], $dir . $filename)) {
@@ -187,6 +216,7 @@ class BookingController {
             $stored[] = '/uploads/venues/' . $filename;
         }
 
+        if (SupabaseStore::enabled()) return [$stored ?: null, null];
         return [$stored ? json_encode($stored) : null, null];
     }
 }

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/SupabaseStore.php';
 // Server-side authorization code flow. No Google tokens are stored.
 final class GoogleLogin {
     private const COOKIE = '__Host-ellcy-google';
@@ -6,6 +7,7 @@ final class GoogleLogin {
 
     // Do not replay the catalogue seed scripts when upgrading existing installations.
     private static function prepareStorage(): void {
+        if (SupabaseStore::enabled()) return;
         $db = Database::getInstance();
         if (getenv('ELLCY_AUTO_BOOTSTRAP') === '1') {
             if (!$db->query("SHOW COLUMNS FROM users LIKE 'google_sub'")->fetch()) {
@@ -22,9 +24,13 @@ final class GoogleLogin {
     public static function signIn(array $user): void {
         if (!session_regenerate_id(true)) throw new RuntimeException();
         $token = bin2hex(random_bytes(32));
-        Database::query('DELETE FROM google_customer_sessions WHERE expires_at <= UNIX_TIMESTAMP() LIMIT 100');
-        Database::query('INSERT INTO google_customer_sessions (token_hash,user_id,expires_at) VALUES (?,?,?)',
-            [hash('sha256', $token), $user['id'], time()+SESSION_LIFETIME]);
+        if (SupabaseStore::enabled()) {
+            SupabaseStore::start(hash('sha256', $token), (int)$user['id']);
+        } else {
+            Database::query('DELETE FROM google_customer_sessions WHERE expires_at <= UNIX_TIMESTAMP() LIMIT 100');
+            Database::query('INSERT INTO google_customer_sessions (token_hash,user_id,expires_at) VALUES (?,?,?)',
+                [hash('sha256', $token), $user['id'], time()+SESSION_LIFETIME]);
+        }
         if (!setcookie(self::SESSION, $token, ['path'=>'/', 'secure'=>true, 'httponly'=>true,
             'samesite'=>'Lax', 'expires'=>time()+SESSION_LIFETIME])) throw new RuntimeException();
         self::applyCustomer($user);
@@ -44,9 +50,10 @@ final class GoogleLogin {
         try {
             if ($logout) {
                 setcookie(self::SESSION, '', ['path'=>'/', 'secure'=>true, 'httponly'=>true, 'samesite'=>'Lax', 'expires'=>1]);
-                Database::query('DELETE FROM google_customer_sessions WHERE token_hash=?', [$digest]);
+                if (SupabaseStore::enabled()) SupabaseStore::end($digest);
+                else Database::query('DELETE FROM google_customer_sessions WHERE token_hash=?', [$digest]);
             } elseif (empty($_SESSION['user_id']) && self::enabled()) {
-                $user = Database::fetchOne("SELECT u.id,u.name FROM google_customer_sessions s JOIN users u ON u.id=s.user_id
+                $user = SupabaseStore::enabled() ? SupabaseStore::restore($digest) : Database::fetchOne("SELECT u.id,u.name FROM google_customer_sessions s JOIN users u ON u.id=s.user_id
                     WHERE s.token_hash=? AND s.expires_at>UNIX_TIMESTAMP() AND u.role='user' AND u.status='active'
                     AND u.google_sub IS NOT NULL", [$digest]);
                 if ($user) self::applyCustomer($user);

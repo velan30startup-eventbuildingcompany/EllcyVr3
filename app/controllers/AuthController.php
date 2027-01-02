@@ -98,7 +98,9 @@ class AuthController {
             require VIEWS_PATH . '/pages/login.php';
             return;
         }
-        $user = User::findById((int)$_SESSION['user_id']);
+        $id = (int)$_SESSION['user_id'];
+        $cloud = SupabaseStore::enabled();
+        $user = $cloud ? SupabaseStore::customer($id) : User::findById($id);
         $error = '';
         $saved = false;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -107,7 +109,8 @@ class AuthController {
                 $name = Security::sanitizeString($_POST['name'] ?? '',100);
                 $phone = Security::normalizePhone($_POST['phone'] ?? '');
                 if (!$name || !$phone) throw new RuntimeException();
-                User::updateProfile((int)$user['id'], $name, '+91'.$phone, $user['address'] ?? '');
+                if ($cloud) SupabaseStore::customer($id, ['name'=>$name,'phone'=>'+91'.$phone]);
+                else User::updateProfile($id, $name, '+91'.$phone, $user['address'] ?? '');
                 $_SESSION['user_name'] = $user['name'] = $name;
                 $user['phone'] = '+91'.$phone;
                 $saved = true;
@@ -115,7 +118,7 @@ class AuthController {
                 $error = 'Could not save your name or mobile number.';
             }
         }
-        $orders = Order::getByUserId((int)$_SESSION['user_id']);
+        $orders = $cloud ? SupabaseStore::history($id, 50) : Order::getByUserId($id);
         require VIEWS_PATH . '/pages/account.php';
     }
 

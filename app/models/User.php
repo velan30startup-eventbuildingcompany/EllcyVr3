@@ -7,7 +7,8 @@ class User {
 
     // A verified email alone must never grant access to an existing account.
     public static function findGoogleCustomer(array $profile): ?array {
-        $user = Database::fetchOne('SELECT id,name,role,status,email,phone FROM users WHERE google_sub=?', [$profile['sub']]);
+        $user = SupabaseStore::enabled() ? SupabaseStore::byGoogle($profile['sub'])
+            : Database::fetchOne('SELECT id,name,role,status,email,phone FROM users WHERE google_sub=?', [$profile['sub']]);
         if ($user) {
             if ($user['role'] !== 'user' || $user['status'] !== 'active'
                 || strcasecmp($user['email'], $profile['email']) !== 0) throw new RuntimeException();
@@ -17,6 +18,7 @@ class User {
 
     public static function googleCustomer(array $profile): ?array {
         $user = self::findGoogleCustomer($profile);
+        if (SupabaseStore::enabled()) return $user ?? SupabaseStore::createCustomer($profile);
         if ($user) {
             if (empty($user['phone'])) {
                 Database::query('UPDATE users SET name=?, phone=? WHERE id=? AND phone IS NULL', [$profile['name'], $profile['phone'], $user['id']]);
