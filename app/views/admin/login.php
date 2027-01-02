@@ -82,7 +82,7 @@
       <label class="login-label" for="identity">Username or Email</label>
       <input type="text" id="identity" name="identity" class="login-input"
              placeholder="Username or admin@ellcy.in" required autocomplete="username"
-             value="<?= htmlspecialchars($_POST['identity'] ?? $_POST['email'] ?? '') ?>"/>
+             value="<?= Security::e(is_string($_POST['identity'] ?? null) ? $_POST['identity'] : '') ?>"/>
     </div>
     <div class="login-field">
       <label class="login-label" for="password">Password</label>

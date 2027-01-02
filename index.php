@@ -45,6 +45,7 @@ require_once __DIR__ . '/app/controllers/ServiceController.php';
 require_once __DIR__ . '/app/controllers/BlogController.php';
 require_once __DIR__ . '/app/controllers/BookingController.php';
 require_once __DIR__ . '/app/controllers/AdminController.php';
+require_once __DIR__ . '/app/controllers/BookingPanel.php';
 require_once __DIR__ . '/app/controllers/EnquiryController.php';
 require_once __DIR__ . '/app/controllers/AuthController.php';
 require_once __DIR__ . '/app/helpers/GoogleLogin.php';
@@ -405,11 +406,13 @@ $router->get('/pages/*', function (string $path) use ($serveLegacyHtml, $redirec
         // still inside pages/ before ever reading it.
 
 // ── ADMIN ROUTES ─────────────────────────────────────────────────────
-$router->any('/admin/login',    fn() => (new AdminController())->loginPage());
+$router->any('/babylogin', fn() => BookingPanel::enabled() ? BookingPanel::login() : (new AdminController())->loginPage());
+$router->any('/admin/login', fn() => Router::redirect('babylogin', 307));
+$router->post('/admin/sign-out', fn() => BookingPanel::logout());
 $router->get('/admin/index.php', static fn() => Router::redirect('/admin'));
 $router->get('/admin/logout',   fn() => (new AdminController())->logout());
-$router->get('/admin',          fn() => (new AdminController())->dashboard());
-$router->get('/admin/dashboard',fn() => (new AdminController())->dashboard());
+$router->get('/admin', fn() => BookingPanel::enabled() ? BookingPanel::dashboard() : (new AdminController())->dashboard());
+$router->get('/admin/dashboard',fn() => Router::redirect('admin'));
 
 // Services CRUD
 $router->get('/admin/services',              fn() => (new AdminController())->servicesList());

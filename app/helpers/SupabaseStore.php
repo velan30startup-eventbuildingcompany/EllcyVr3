@@ -139,6 +139,14 @@ final class SupabaseStore {
         return $row['order_ref'];
     }
 
+    // Admin dashboard only. Do not return private contact details or notes.
+    public static function recentBookings(): array {
+        return self::request('bookings', [
+            'order'=>'created_at.desc','limit'=>50,
+            'select'=>'order_ref,status,event_type:details->>event_type,event_date:details->>event_date,total:details->>total'
+        ]);
+    }
+
     public static function history(int $id, int $limit): array {
         $rows = self::request('bookings', [
             'user_id'=>'eq.'.$id,'order'=>'created_at.desc','limit'=>$limit,
