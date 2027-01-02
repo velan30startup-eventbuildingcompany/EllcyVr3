@@ -611,6 +611,7 @@ const ENQUIRY_SERVICES = {
     return true;
   }
 
+  if (document.querySelector('meta[name="ellcy-catalog"]')) { useStaticFallback(); window.ALL_SERVICES=Object.values(window.SERVICES_DATA).flat(); return; }
   var cacheKey = 'ellcy_catalog_v1';
   var retryKey = 'ellcy_catalog_retry_after';
   var cached = null;

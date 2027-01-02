@@ -33,6 +33,7 @@
   <meta name="twitter:description" content="<?= Security::e($meta_description ?? '') ?>"/>
   <meta name="twitter:image" content="<?= Security::e($socialImage) ?>"/>
   <?php endif; ?>
+  <?php if(SupabaseStore::enabled()): ?><meta name="ellcy-catalog" content="published"><?php endif ?>
   <title><?= Security::e($page_title ?? 'ELLCY | Event Services') ?></title>
   <link rel="icon" type="image/svg+xml" href="<?= PUBLIC_URL ?>/uploads/branding/favicon.svg?v=20261016.2"/>
   <link rel="alternate icon" type="image/png" sizes="32x32" href="<?= PUBLIC_URL ?>/uploads/branding/favicon-32.png"/>

@@ -57,7 +57,7 @@ final class BookingPanel {
         if (self::authenticated()) Router::redirect('admin');
         $clerkEnabled = false;
         if ($_SERVER['REQUEST_METHOD']==='POST') {
-            Security::requireCsrf();
+            Operations::checkForm();
             $password = $_POST['password'] ?? null;
             $identity = $_POST['identity'] ?? null;
             if (!self::allowed()) {
@@ -86,7 +86,7 @@ final class BookingPanel {
 
     public static function logout(): void {
         self::headers();
-        Security::requireCsrf();
+        Operations::checkForm();
         self::cookie('',1);
         Router::redirect('babylogin',303);
     }

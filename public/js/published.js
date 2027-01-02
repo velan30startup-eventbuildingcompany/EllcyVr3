@@ -1,6 +1,15 @@
 (() => {
   const script = document.currentScript;
   const base = new URL('../',script.src);
+  document.getElementById('playIntro')?.addEventListener('click',function(){
+    const frame=document.createElement('iframe');
+    frame.className=this.className;
+    frame.title=this.textContent.trim();
+    frame.src='https://www.youtube-nocookie.com/embed/'+this.dataset.video+'?playsinline=1&autoplay=1';
+    frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen=true;
+    this.replaceWith(frame);
+  });
   const { media, overview, quote } = JSON.parse(script.dataset.content);
   // Count one page view with a random identifier that rolls over daily in Chennai.
   try {

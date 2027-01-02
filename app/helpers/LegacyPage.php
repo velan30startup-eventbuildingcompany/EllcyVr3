@@ -344,6 +344,10 @@ final class LegacyPage
             $published = Catalog::find($serviceRoute);
             if ($published) Catalog::legacy($html,$published['prices']);
         }
+        if (SupabaseStore::enabled()) {
+            $html=str_replace('</head>','<meta name="ellcy-catalog" content="published"></head>',$html);
+            $html=preg_replace('~(js/(?:media-gallery|data|service-desc|catering-admin-data)\.js)(?:\?v=[\w.-]+)?~','$1?v=live3',$html);
+        }
         echo str_replace('</body>',Catalog::script($published).'</body>',$html);
         return true;
     }

@@ -3,7 +3,7 @@ final class Operations {
     const PHASES=['New','Contacted','Planning','Confirmed','Completed','Cancelled'];
     private const COOKIE='__Host-ellcy-planner';
 
-    private static function checkForm(): void {
+    public static function checkForm(): void {
         if (($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')!=='same-origin'
             || (isset($_SERVER['HTTP_ORIGIN']) && parse_url($_SERVER['HTTP_ORIGIN'],PHP_URL_HOST)!==parse_url(APP_URL,PHP_URL_HOST))) {
             http_response_code(403);
@@ -105,7 +105,48 @@ final class Operations {
     public static function jobs(?string $login=null): array {
         $q=['order'=>'created_at.desc','select'=>'id,order_ref,status,created_at,planner,planner_note,phase,name:details->>name,phone:details->>phone,event_type:details->>event_type,event_date:details->>event_date,venue:details->>event_venue,total:details->>total,items:details->items'];
         if ($login!==null) $q['planner']='eq.'.$login;
-        return SupabaseStore::request('bookings',$q);
+        $rows=[];
+        $q['limit']=500;
+        $q['order']='created_at.desc,id.desc';
+        do {
+            $q['offset']=count($rows);
+            $page=SupabaseStore::request('bookings',$q);
+            array_push($rows,...$page);
+        } while(count($page)===$q['limit']);
+        return $rows;
+    }
+
+    private static function export(): void {
+        $rows=self::jobs();
+        self::audit('Admin','Exported '.count($rows).' bookings');
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="ellcy-bookings-'.date('Y-m-d').'.csv"');
+        $out=fopen('php://output','wb');
+        fwrite($out,"\xEF\xBB\xBF");
+        $columns=['order_ref','created_at','name','phone','event_type','event_date','venue','services','total','status','planner','phase','planner_note'];
+        fputcsv($out,$columns,',','"','');
+        foreach ($rows as $row) {
+            $row['services']=implode('; ',array_map(static fn($item)=>($item['title']??'Service').' x '.(int)($item['qty']??1),$row['items']??[]));
+            $cells=[];
+            foreach ($columns as $key) {
+                $value=(string)($row[$key]??'');
+                $cells[]=preg_match('/^[\p{Z}\p{C}]*[=+@\-＝＋＠－]|^[\t\r\n]/u',$value)?"'".$value:$value;
+            }
+            fputcsv($out,$cells,',','"','');
+        }
+        fclose($out);
+    }
+
+    private static function testBooking(): void {
+        $sub='internal:test-booking';
+        $customer=SupabaseStore::byGoogle($sub)??SupabaseStore::createCustomer([
+            'sub'=>$sub,'email'=>'booking-test@example.invalid','name'=>'ELLCY Test','phone'=>'0000000000'
+        ]);
+        SupabaseStore::book([
+            'user_id'=>$customer['id'],'name'=>'ELLCY Test','phone'=>'0000000000','event_type'=>'TEST · Do not fulfil',
+            'event_date'=>date('Y-m-d',strtotime('+14 days')),'event_venue'=>'Test only','total'=>0,
+            'items'=>[['title'=>'Assignment check','qty'=>1,'price'=>0]],'test'=>true
+        ]);
     }
 
     private static function upload(array $f): string {
@@ -152,6 +193,7 @@ final class Operations {
         }
         $data=compact('slug','overview','media')+['prices'=>(object)$prices,'revision'=>$rev+1];
         SupabaseStore::request('catalog',$rev?['slug'=>'eq.'.$slug,'revision'=>'eq.'.$rev]:[],$rev?'PATCH':'POST',$data);
+        if (is_file(Catalog::cachePath())) unlink(Catalog::cachePath());
         self::audit('Admin',"Published $slug · revision ".($rev+1));
     }
 
@@ -161,6 +203,11 @@ final class Operations {
         $post=$_SERVER['REQUEST_METHOD']==='POST';
         if ($post) self::checkForm();
         try {
+            if ($post && $tab==='bookings' && isset($_POST['export'])) { self::export(); return; }
+            if ($post && $tab==='bookings' && isset($_POST['test_booking'])) {
+                self::testBooking();
+                Router::redirect('admin?tab=bookings',303);
+            }
             if ($tab==='services') {
                 $catalog=Catalog::all();
                 $saved=array_column(SupabaseStore::request('catalog'),null,'slug');

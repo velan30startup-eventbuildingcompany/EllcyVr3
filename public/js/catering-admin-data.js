@@ -4,7 +4,7 @@
 
   var body = document.body;
   var serviceSlug = body.getAttribute('data-admin-service');
-  if (!serviceSlug) return;
+  if (!serviceSlug || document.querySelector('meta[name="ellcy-catalog"]')) return;
 
   function appRoot() {
     var marker = window.location.pathname.indexOf('/services/');

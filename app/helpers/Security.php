@@ -279,8 +279,9 @@ class Security {
             header('Cache-Control: private, no-store');
             header('X-Robots-Tag: noindex, nofollow');
         }
+        $panel = preg_match('#^/(?:babylogin|planner|admin)/?$#',$path) && !ClerkAuth::isEnabled();
         header("Content-Security-Policy: default-src 'self'; "
-            . "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.clerk.accounts.dev https://*.clerk.com; "
+            . ($panel ? "script-src 'self'; " : "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.clerk.accounts.dev https://*.clerk.com; ")
             . "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; "
             . "img-src 'self' data: blob: https:; "
             . "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; "

@@ -115,10 +115,9 @@ require VIEWS_PATH . '/layouts/header.php';
           Your browser does not support this video player.
         </video>
       <?php elseif ($introYouTubeId !== null): ?>
-        <iframe class="ellcy-intro-video" width="640" height="360"
-          src="https://www.youtube-nocookie.com/embed/<?= Security::e($introYouTubeId) ?>?playsinline=1"
-          title="<?= $isSampleVideo ? 'Carefree by Kevin MacLeod — temporary music preview' : 'ELLCY introduction video' ?>"
-          loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        <button class="ellcy-intro-video" type="button" id="playIntro" data-video="<?= Security::e($introYouTubeId) ?>"
+          style="width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#35124a,#811daf);border:none;color:white;cursor:pointer;font:700 20px system-ui">
+          ▶ &nbsp; <?= $isSampleVideo?'Play music preview':'Play ELLCY introduction' ?></button>
         <div class="ellcy-intro-credit">
           <?php if ($isSampleVideo): ?>
             Temporary preview: “Carefree” by <a href="https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037">Kevin MacLeod</a>

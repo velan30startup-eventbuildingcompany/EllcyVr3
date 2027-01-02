@@ -44,7 +44,7 @@
 </footer>
 
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-<?php if (empty($skip_data_js)): ?><script src="<?= PUBLIC_URL ?>/js/data.js?v=motion2" defer></script><?php endif; ?>
+<?php if (empty($skip_data_js)): ?><script src="<?= PUBLIC_URL ?>/js/data.js?v=live3" defer></script><?php endif; ?>
 <?php if (empty($minimal_home_scripts)): ?>
 <script src="<?= PUBLIC_URL ?>/js/auth.js?v=20261222.1" defer></script>
 <script src="<?= PUBLIC_URL ?>/js/cart.js" defer></script>

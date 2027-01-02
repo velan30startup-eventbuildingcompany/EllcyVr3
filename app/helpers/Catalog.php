@@ -10,9 +10,15 @@ final class Catalog {
 
     public static function find(string $slug): array {
         if (!SupabaseStore::enabled()) return [];
-        header('Cache-Control: public, max-age=0, s-maxage=30, must-revalidate');
+        header('Cache-Control: public, max-age=0, s-maxage=20, must-revalidate');
         try {
-            return SupabaseStore::request('catalog',['slug'=>'eq.'.$slug,'limit'=>1])[0]??[];
+            $file=self::cachePath();
+            $cached=is_file($file) && filemtime($file)>time()-10 ? json_decode((string)file_get_contents($file),true) : null;
+            if (!is_array($cached)) {
+                $cached=array_column(SupabaseStore::request('catalog',['select'=>'slug,prices,media,overview']),null,'slug');
+                if (getenv('VERCEL')==='1') file_put_contents($file,json_encode($cached),LOCK_EX);
+            }
+            return $cached[$slug]??[];
         } catch(Throwable $e) {
             header('Cache-Control: no-store');
             error_log('ELLCY catalogue unavailable');
@@ -20,9 +26,13 @@ final class Catalog {
         }
     }
 
+    public static function cachePath(): string {
+        return sys_get_temp_dir().'/ellcy-public-'.hash('sha256',(string)getenv('SUPABASE_URL')).'.json';
+    }
+
     public static function script(array $row): string {
         $json = json_encode(['overview'=>$row['overview']??'', 'media'=>$row['media']??null,'quote'=>$row['prices']['quote']??null],JSON_HEX_TAG|JSON_HEX_AMP);
-        return '<script src="'.Security::e(PUBLIC_URL).'/js/published.js?v=1" defer data-content="'.Security::e($json).'"></script>';
+        return '<script src="'.Security::e(PUBLIC_URL).'/js/published.js?v=3" defer data-content="'.Security::e($json).'"></script>';
     }
 
     public static function packages(array &$cfg,array $prices): array {

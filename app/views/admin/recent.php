@@ -11,6 +11,7 @@ $pretty=fn($slug)=>ucwords(str_replace(['?type=','/','-','.html'],[' / ',' / ','
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= $title ?> | ELLCY</title>
+<script defer src="<?= PUBLIC_URL ?>/js/operations.js?v=1"></script>
 <link href="<?= PUBLIC_URL ?>/css/operations.css?v=1" rel="stylesheet"></head>
 <body><header><strong>ELLCY</strong>
 <nav><?php if (!$plannerMode): foreach($tabs as $key=>$label): ?>
@@ -20,9 +21,17 @@ $pretty=fn($slug)=>ucwords(str_replace(['?type=','/','-','.html'],[' / ',' / ','
 <?= $csrf ?><button name="action" value="out">Sign out</button></form></header>
 <main><small><?= $plannerMode?'PLANNER':'ADMIN' ?> &nbsp; / &nbsp; <?= $e($plannerMode?$login:getenv('ELLCY_PANEL_USER')) ?></small>
 <h1><?= $title ?></h1>
+<?php if (!$plannerMode && in_array($tab,['overview','bookings'],true)): ?>
+<form method="post" action="?tab=bookings" style="margin-bottom:20px"><?= $csrf ?>
+<button name="export" value="1">Export bookings · CSV</button>
+<?php if ($tab==='bookings'): ?>
+<button name="test_booking" value="1">Create test booking</button>
+<?php endif ?></form>
+<?php endif ?>
 <?php if(isset($_GET['saved'])): ?><p class="success">Saved. Public page updates can take about 30 seconds.</p><?php endif ?>
 <?php if($tab==='overview'):
 $days=array_column($metrics,null,'day');$now=$days[$today]??[];
+$rows=array_filter($rows,fn($r)=>$r['event_type']!=='TEST · Do not fulfil');
 $stats=['Visitors today'=>$now['visitors']??0,'Views today'=>$now['pageviews']??0,'Active · 5 min'=>$now['online']??0,'Bookings'=>count($rows),'Unassigned'=>count(array_filter($rows,fn($r)=>!$r['planner']))]; ?>
 <div class="stats"><?php foreach($stats as $k=>$n): ?><section><?= $k ?><b><?= number_format($n) ?></b></section><?php endforeach ?></div>
 <section><h2>Traffic & bookings</h2><p>Last 7 days · India time · Visitors are estimated by browser, not individual people.</p>
@@ -57,7 +66,7 @@ $count=count(array_filter($rows,fn($r)=>(new DateTime($r['created_at']))->setTim
 <?php elseif($tab==='activity'): ?>
 <section><h2>Latest 200 actions</h2><?php foreach($logs as $log): ?><p><?= $e(date('d M Y H:i',strtotime($log['created_at']))) ?> · <strong><?= $e($log['actor']) ?></strong> · <?= $e($log['action']) ?></p><?php endforeach ?></section>
 <?php else: ?>
-<div class="workspace"><aside><input type="search" placeholder="Search <?= count($catalog) ?> services" aria-label="Search services" oninput="for(const a of this.parentNode.querySelectorAll('a'))a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())">
+<div class="workspace"><aside><input type="search" placeholder="Search <?= count($catalog) ?> services" aria-label="Search services">
 <?php foreach($catalog as $k=>$c): ?><a class="<?= $slug===$k?'active':'' ?>" href="?tab=services&amp;service=<?= rawurlencode($k) ?>"><?= $e($pretty($k)) ?><?= isset($c['title'])?' · '.$e($c['title']):'' ?></a><?php endforeach ?></aside>
 <section><?php if(!$slug): ?><h2>Choose a service</h2><p>Search by category, package or service name to edit pricing, overview and media.</p>
 <?php else: ?><a target="_blank" rel="noopener" href="<?= $e(APP_URL.'/services/'.str_replace('?','/?',$slug).(str_contains($slug,'?')||str_ends_with($slug,'.html')?'':'/')) ?>">View public page ↗</a>

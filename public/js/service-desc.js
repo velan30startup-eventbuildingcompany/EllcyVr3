@@ -615,7 +615,7 @@
   collectPackageTargets(C.packages);
   (C.groups || []).forEach(function (group) { collectPackageTargets(group.packages); });
 
-  if (adminTargets.length) {
+  if (adminTargets.length && !document.querySelector('meta[name="ellcy-catalog"]')) {
     Promise.all(adminTargets.map(function (target) {
       return loadAdminService(target.slug).then(function (service) {
         return { target: target, service: service };

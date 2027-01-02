@@ -70,7 +70,7 @@
       el.appendChild(wrap);
     }
 
-    if ((!category && !serviceSlug) || (preferFallback && fallback)) {
+    if (document.querySelector('meta[name="ellcy-catalog"]') || (!category && !serviceSlug) || (preferFallback && fallback)) {
       render(null);
       return;
     }
