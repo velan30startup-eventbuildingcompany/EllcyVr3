@@ -14,6 +14,7 @@ foreach (array_slice($argv,1) as $i=>$file) {
     $h = imagesy($sheet)/5;
     for ($y=0;$y<5;$y++) {
         $slug = $names[5*$i+$y];
+        if (5*$i+$y >= 11) break;
         $base = "$dir/$slug";
         $frames = [];
         for ($x=0;$x<4;$x++) {
@@ -23,7 +24,7 @@ foreach (array_slice($argv,1) as $i=>$file) {
             $frames[] = $im;
         }
         imagewebp($frames[2],"$base-still.webp",78);
-        foreach ([128,256] as $side) {
+        foreach ([128] as $side) {
             $dims = u24($side-1).u24($side-1);
             $web = chunk('VP8X',"\x02\0\0\0".$dims).chunk('ANIM',str_repeat("\0",6));
             $parts = [];
@@ -44,13 +45,13 @@ foreach (array_slice($argv,1) as $i=>$file) {
                 $parts[] = [$vp8,$local];
             }
             foreach ([0,1,2,3,2,1] as $j) {
-                $delay = [56,21,24,45][$j]+($i+$y)%4*2;
+                $delay = [19,13,14,18][$j]+($i+$y)%3;
                 $web .= chunk('ANMF',str_repeat("\0",6).$dims.u24($delay*10)."\x02".$parts[$j][0]);
                 $gif .= "\x21\xf9\x04\x04".pack('v',$delay)."\0\0".$parts[$j][1];
             }
             $suffix = $side===128 ? '-small' : '';
             file_put_contents("$base$suffix.webp",'RIFF'.pack('V',strlen($web)+4).'WEBP'.$web);
-            if ($side===256) file_put_contents("$base.gif",$gif.';');
+            file_put_contents("$base.gif",$gif.';');
         }
     }
 }

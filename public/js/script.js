@@ -1,3 +1,31 @@
+const serviceThumbnail = (() => {
+  const root = new URL('../uploads/service-motion/', document.currentScript?.src || new URL('js/script.js',document.baseURI));
+  const available = new Set('dj bridal-groom-styling decoration catering-boys entertainment-activities snacks-stalls photography musical-band bouncers dancers food'.split(' '));
+  return (slug, name, fallback, priority = false) => {
+    // A template keeps the fallback GIF inert until picture source selection.
+    const template = document.createElement('template');
+    template.innerHTML = '<img>';
+    const img = template.content.firstElementChild;
+    img.alt = name;
+    img.loading = priority ? 'eager' : 'lazy';
+    img.decoding = 'async';
+    if (priority) img.fetchPriority = 'high';
+    if (!available.has(slug)) {
+      img.setAttribute('src', fallback);
+      return img.outerHTML;
+    }
+    const path = root.href + slug;
+    // Render markup before insertion so the browser requests just one format.
+    img.setAttribute('src', path + '.gif?v=2');
+    const motion = '-small.webp?v=2';
+    const media = navigator.connection?.saveData ? 'all' : '(prefers-reduced-motion: reduce)';
+    return '<picture style="display:block;width:100%;height:100%">' +
+      '<source type="image/webp" media="' + media + '" srcset="' + path + '-still.webp">' +
+      '<source type="image/webp" srcset="' + path + motion + '">' +
+      img.outerHTML + '</picture>';
+  };
+})();
+
 // ============================================================
 // script.js — ELLCY Home Page
 // CHANGES v6:
@@ -437,7 +465,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const div = document.createElement('div');
       div.className = 'category-item' + (isHidden ? ' hidden-category' : '');
       div.setAttribute('role','listitem');
-      div.innerHTML = `<div class="category-image">${serviceThumbnail(slug, cat.name, cat.image, true, idx === 0)}</div><p></p>`;
+      div.innerHTML = '<div class="category-image"></div><p></p>';
+      const circle = div.firstElementChild;
+      const render = () => {
+        circle.innerHTML = serviceThumbnail(slug, cat.name, cat.image, idx === 0);
+      };
+      if (isHidden) div.addEventListener('reveal', render, { once: true });
+      else render();
       div.querySelector('p').textContent = cat.name;
       div.addEventListener('click', () => window.location.href = 'services?type=' + encodeURIComponent(slug));
       catContainer.appendChild(div);
@@ -454,7 +488,10 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleBtn.addEventListener('click', () => {
       expanded = !expanded;
       document.querySelectorAll('#categoryContainer .hidden-category')
-        .forEach(el => el.classList.toggle('visible', expanded));
+        .forEach(el => {
+          el.classList.toggle('visible', expanded);
+          if (expanded) el.dispatchEvent(new Event('reveal'));
+        });
       toggleBtn.setAttribute('aria-expanded', String(expanded));
       toggleBtn.innerHTML = expanded
         ? '<i class="fa fa-chevron-up"></i> Show Less'

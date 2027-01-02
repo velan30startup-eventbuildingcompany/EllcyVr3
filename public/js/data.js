@@ -436,35 +436,6 @@ const MUSICAL_BAND_SUBTYPES = [
 ];
 
 /* ── Home circles ───────────────────────────────────────────── */
-// Only the three service discovery grids call this. Never replace package,
-// gallery, cart or description media in the underlying catalogue.
-const serviceThumbnail = (() => {
-  const root = new URL('../uploads/service-motion/', document.currentScript?.src || new URL('js/data.js',document.baseURI));
-  const available = new Set('dj bridal-groom-styling decoration catering-boys entertainment-activities snacks-stalls photography musical-band bouncers dancers food enter-show-down real-flowers fake-jewellery car-entry plates-decoration flower-rangoli food-breakfast food-lunch food-dinner'.split(' '));
-  return (slug, name, fallback, compact = false, priority = false) => {
-    // A template keeps the fallback GIF inert until picture source selection.
-    const template = document.createElement('template');
-    template.innerHTML = '<img>';
-    const img = template.content.firstElementChild;
-    img.alt = name;
-    img.loading = priority ? 'eager' : 'lazy';
-    img.decoding = 'async';
-    if (priority) img.fetchPriority = 'high';
-    if (!available.has(slug)) {
-      img.setAttribute('src', fallback);
-      return img.outerHTML;
-    }
-    const path = root.href + slug;
-    // Render markup before insertion so the browser requests just one format.
-    img.setAttribute('src', path + '.gif');
-    const motion = compact ? '-small.webp' : '.webp';
-    const media = navigator.connection?.saveData ? 'all' : '(prefers-reduced-motion: reduce)';
-    return '<picture style="display:block;width:100%;height:100%">' +
-      '<source type="image/webp" media="' + media + '" srcset="' + path + '-still.webp">' +
-      '<source type="image/webp" srcset="' + path + motion + '">' +
-      img.outerHTML + '</picture>';
-  };
-})();
 
 const HOME_CATEGORIES = [
   { id:'dj',                    name:'DJ',                              image:'uploads/home/service-dj.webp',           hidden:false },

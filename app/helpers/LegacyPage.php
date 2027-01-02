@@ -234,7 +234,7 @@ final class LegacyPage
             $assetPattern = preg_quote($assetName, '/');
             $html = preg_replace_callback(
                 '/(?<url>[^"\']*\/' . $assetPattern . ')(?:\?[^"\']*)?/i',
-                static fn(array $match): string => $match['url'] . (in_array($assetName, ['data.js','category.js','services.js'], true) ? '?v=motion1' : '?v=20261016.2'),
+                static fn(array $match): string => $match['url'] . (in_array($assetName, ['data.js','category.js','services.js'], true) ? '?v=motion2' : '?v=20261016.2'),
                 $html
             ) ?? $html;
         }
