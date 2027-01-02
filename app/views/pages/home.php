@@ -25,14 +25,29 @@ require VIEWS_PATH . '/layouts/header.php';
       </span>
     </div>
   </div>
-  <div class="header-right">
+  <div class="header-right home-actions">
     <a id="homeCartBtn" href="<?= APP_URL ?>/cart" class="cart-header-btn" aria-label="View cart">
       <i class="fa-solid fa-cart-shopping"></i>
       <span class="cart-btn-label">Cart</span>
       <span class="cart-badge" style="display:none">0</span>
     </a>
+    <a id="homeLogin" href="<?= APP_URL ?>/login?return_to=%2Faccount" class="home-login">
+      <i class="fa-solid fa-user" aria-hidden="true"></i><span>Log in</span>
+    </a>
   </div>
 </header>
+<script>
+  window.addEventListener('pageshow', function () {
+    const link = document.getElementById('homeLogin');
+    fetch(<?= json_encode(APP_URL . '/api/auth/me') ?>, {credentials:'same-origin', cache:'no-store'})
+      .then(response => response.json())
+      .then(user => {
+        link.querySelector('span').textContent = user.logged_in ? 'Account' : 'Log in';
+        link.href = <?= json_encode(APP_URL) ?> + (user.logged_in ? '/account' : '/login?return_to=%2Faccount');
+      })
+      .catch(() => { /* The server still resolves the login link. */ });
+  });
+</script>
 
 <!-- MOBILE SEARCH -->
 <div class="mobile-search-below" role="search">

@@ -23,6 +23,23 @@ header .ellcy-guest .ellcy-acct-btn:hover {background:#f4e9ff}
   html.ellcy-mobile-home header .ellcy-guest i {display:none}
 }
 
+.header .home-actions {display:flex;align-items:center;gap:10px}
+.home-login {
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+  color:#fff;text-decoration:none;font-size:15px;font-weight:600;
+  line-height:1.4;border:1px solid #ffffffb3;border-radius:10px;padding:9px 15px;
+}
+.home-login:hover,.home-login:focus-visible {color:#6a1b9a;background:white}
+@media(max-width:900px) {
+  .header .home-actions {gap:6px}
+  .home-login {padding:8px 10px;font-size:14px}
+  .home-login i,.header:has(.home-actions) .search-hint-chips {display:none}
+}
+@media(max-width:380px) {
+  .home-actions .cart-btn-label {display:none}
+  .home-actions .cart-header-btn {padding:8px 10px}
+}
+
 /* Shared ELLCY brand treatment.
    The supplied wordmark is kept as a real, cached image asset and applied
    consistently to every customer-facing header and footer variant. */
